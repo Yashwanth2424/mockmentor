@@ -1,16 +1,15 @@
 import { NextResponse } from "next/server";
-import { jwtVerify } from "jose";
+import { verifyToken } from "@/lib/jwt";
 
-export async function proxy(req) {
+export function proxy(req) {
   const { pathname } = req.nextUrl;
   const token = req.cookies.get("token")?.value;
-  const secret = new TextEncoder().encode(process.env.JWT_SECRET);
 
   if (pathname === "/" || pathname === "/login" || pathname === "/signup") {
     if (!token) return NextResponse.next();
 
     try {
-      const { payload } = await jwtVerify(token, secret);
+      const payload = verifyToken(token);
 
       if (payload.role === "ADMIN" || payload.role === "SUPER_ADMIN")
         return NextResponse.redirect(new URL("/admin", req.url));
@@ -35,8 +34,7 @@ export async function proxy(req) {
   let payload;
 
   try {
-    const verified = await jwtVerify(token, secret);
-    payload = verified.payload;
+    payload = verifyToken(token);
   } catch {
     const res = pathname.startsWith("/api")
       ? NextResponse.json({ success: false, error: "Invalid token" }, { status: 401 })
