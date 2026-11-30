@@ -211,12 +211,16 @@ export default function MentorPage() {
                       </div>
                     )}
 
-                    {i.status === "ACCEPTED" && (
+                    {i.status === "ACCEPTED" && new Date(i.date) <= new Date() && (
                       <div className="action-buttons">
                         <button className="btn btn-complete" onClick={() => setFeedbackModal(i)}>
                           Complete Interview
                         </button>
                       </div>
+                    )}
+
+                    {i.status === "ACCEPTED" && new Date(i.date) > new Date() && (
+                      <p className="mentor-text">You can complete it after the interview starts.</p>
                     )}
                   </div>
                 ))
