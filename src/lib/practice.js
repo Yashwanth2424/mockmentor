@@ -50,7 +50,7 @@ export async function generateQuestions(topic) {
     const text = await askLlm({
       messages: buildQuestionMessages(topic),
       json: true,
-      maxTokens: 700,
+      maxTokens: 900,
     });
 
     const questions = parseQuestions(text);
@@ -90,5 +90,5 @@ export function buildSummaryMessages(topic, turns) {
 }
 
 export function generateSummary(topic, turns) {
-  return askLlm({ messages: buildSummaryMessages(topic, turns), maxTokens: 400 });
+  return askLlm({ messages: buildSummaryMessages(topic, turns), maxTokens: 500 });
 }

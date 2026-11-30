@@ -66,7 +66,8 @@ test("groq gets the key, the model and a token limit", async () => {
   assert.equal(text, "Hi");
   assert.equal(calls[0].url, "https://api.groq.com/openai/v1/chat/completions");
   assert.equal(calls[0].options.headers.Authorization, "Bearer test-key");
-  assert.equal(calls[0].body.model, "llama-3.3-70b-versatile");
+  assert.equal(calls[0].body.model, "openai/gpt-oss-120b");
+  assert.equal(calls[0].body.reasoning_effort, "low");
   assert.equal(calls[0].body.max_tokens, 300);
 });
 
@@ -90,12 +91,12 @@ test("json mode asks the provider for a JSON object", async () => {
 
 test("LLM_MODEL replaces the default model", async () => {
   useGroq();
-  process.env.LLM_MODEL = "llama-3.1-8b-instant";
+  process.env.LLM_MODEL = "openai/gpt-oss-20b";
   const calls = fakeFetch(jsonResponse({ choices: [{ message: { content: "Hi" } }] }));
 
   await askLlm({ messages });
 
-  assert.equal(calls[0].body.model, "llama-3.1-8b-instant");
+  assert.equal(calls[0].body.model, "openai/gpt-oss-20b");
 });
 
 test("a missing key stops before any request", async () => {
@@ -169,4 +170,14 @@ test("streaming joins the pieces, even when a line is cut in half", async () => 
 
   assert.deepEqual(pieces, ["Hel", "lo"]);
   assert.equal(calls[0].body.stream, true);
+});
+
+test("a model that does not think gets no reasoning setting", async () => {
+  useGroq();
+  process.env.LLM_MODEL = "some/other-model";
+  const calls = fakeFetch(jsonResponse({ choices: [{ message: { content: "Hi" } }] }));
+
+  await askLlm({ messages });
+
+  assert.equal("reasoning_effort" in calls[0].body, false);
 });

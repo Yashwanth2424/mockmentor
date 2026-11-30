@@ -88,7 +88,7 @@ export async function POST(req) {
 
     const pieces = streamLlm({
       messages: buildFeedbackMessages(question, answer),
-      maxTokens: 350,
+      maxTokens: 500,
     })[Symbol.asyncIterator]();
 
     // Wait for the first piece, so an AI error can still get a proper status code.

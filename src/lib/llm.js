@@ -1,7 +1,7 @@
 const PROVIDERS = {
   groq: {
     url: "https://api.groq.com/openai/v1/chat/completions",
-    model: "llama-3.3-70b-versatile",
+    model: "openai/gpt-oss-120b",
   },
   ollama: {
     url: "http://localhost:11434/v1/chat/completions",
@@ -27,6 +27,12 @@ function providerName() {
   return process.env.LLM_PROVIDER || "mock";
 }
 
+// The gpt-oss models think before they answer, and that thinking counts as tokens.
+// A low effort keeps enough room in max_tokens for the real answer.
+function modelOptions(model) {
+  return model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {};
+}
+
 function limitTokens(maxTokens) {
   return Math.min(maxTokens || DEFAULT_MAX_TOKENS, MAX_TOKENS_LIMIT);
 }
@@ -45,6 +51,7 @@ async function sendRequest(body) {
     throw new LlmError("unavailable", "LLM_API_KEY is missing");
   }
 
+  const model = process.env.LLM_MODEL || config.model;
   let res;
 
   try {
@@ -54,7 +61,7 @@ async function sendRequest(body) {
         "Content-Type": "application/json",
         ...(key ? { Authorization: `Bearer ${key}` } : {}),
       },
-      body: JSON.stringify({ model: process.env.LLM_MODEL || config.model, ...body }),
+      body: JSON.stringify({ model, ...(name === "groq" ? modelOptions(model) : {}), ...body }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch {
