@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { completeSchema } from "../src/lib/validators.js";
+import { completeSchema, signupSchema } from "../src/lib/validators.js";
 
 const valid = { rating: 4, feedback: "  Clear answers  ", strengths: " React ", improvements: "" };
 
@@ -43,4 +43,25 @@ test("rejects text that is too long", () => {
   assert.equal(firstError({ ...valid, feedback: long }), "Feedback too long");
   assert.equal(firstError({ ...valid, strengths: long }), "Strengths too long");
   assert.equal(firstError({ ...valid, improvements: long }), "Improvements too long");
+});
+
+test("signup rejects a name that is only spaces", () => {
+  const result = signupSchema.safeParse({
+    name: "   ",
+    email: "a@example.com",
+    password: "secret1",
+  });
+  assert.equal(result.success, false);
+  assert.equal(result.error.issues[0].message, "Name must be at least 2 characters");
+});
+
+test("signup trims the name and email and lowercases the email", () => {
+  const result = signupSchema.safeParse({
+    name: "  Ravi  ",
+    email: "  Ravi@Example.com ",
+    password: "secret1",
+  });
+  assert.equal(result.success, true);
+  assert.equal(result.data.name, "Ravi");
+  assert.equal(result.data.email, "ravi@example.com");
 });
