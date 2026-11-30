@@ -36,6 +36,20 @@ export const practiceStartSchema = z.object({
     .max(100, "Topic must be under 100 characters"),
 });
 
+export const practiceAnswerSchema = z.object({
+  sessionId: z.string().min(1, "Session is required").max(100),
+  position: z.number().int().min(0).max(6),
+  answer: z
+    .string()
+    .trim()
+    .min(1, "Please write an answer")
+    .max(2000, "Answer must be under 2000 characters"),
+});
+
+export const practiceFinishSchema = z.object({
+  sessionId: z.string().min(1, "Session is required").max(100),
+});
+
 export const bookingSchema = z.object({
   topic: z
     .string()

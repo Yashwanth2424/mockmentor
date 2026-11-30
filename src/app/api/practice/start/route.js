@@ -4,10 +4,9 @@ import { successResponse, errorResponse, readJson } from "@/lib/apiResponse";
 import { rateLimit } from "@/lib/rateLimit";
 import { practiceStartSchema } from "@/lib/validators";
 import { generateQuestions } from "@/lib/practice";
-import { LlmError } from "@/lib/llm";
 import { DEMO_STUDENT_EMAIL } from "@/lib/demo";
 import { getZonedParts } from "@/lib/time";
-import { NextResponse } from "next/server";
+import { practiceErrorResponse, tooManyRequests } from "@/lib/practiceApi";
 
 const DEFAULT_DAILY_LIMIT = 20;
 
@@ -24,16 +23,7 @@ export async function POST(req) {
   });
 
   if (limited) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: `Too many attempts. Try again in ${limited.retryAfter} seconds.`,
-      },
-      {
-        status: 429,
-        headers: { "Retry-After": String(limited.retryAfter) },
-      },
-    );
+    return tooManyRequests(limited);
   }
 
   try {
@@ -115,22 +105,6 @@ export async function POST(req) {
   } catch (err) {
     console.error("PRACTICE START ERROR:", err);
 
-    if (err.message === "Unauthorized") {
-      return errorResponse("Unauthorized", 401);
-    }
-
-    if (err.message === "Forbidden") {
-      return errorResponse("Only students can use AI practice", 403);
-    }
-
-    if (err instanceof LlmError && err.code === "rate_limited") {
-      return errorResponse("The AI is busy right now. Please try again later.", 429);
-    }
-
-    if (err instanceof LlmError) {
-      return errorResponse("AI practice is not available right now. Please try again later.", 503);
-    }
-
-    return errorResponse("Could not start practice", 500);
+    return practiceErrorResponse(err) || errorResponse("Could not start practice", 500);
   }
 }
