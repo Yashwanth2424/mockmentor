@@ -18,6 +18,7 @@ model User {
   availability     MentorAvailability[]
   interviews       Interview[]          @relation("UserInterviews")
   mentorInterviews Interview[]          @relation("MentorInterviews")
+  practiceSessions PracticeSession[]
 
   @@index([role])
 }
@@ -55,6 +56,39 @@ model MentorAvailability {
   mentor User @relation(fields: [mentorId], references: [id], onDelete: Cascade)
 
   @@unique([mentorId, dayOfWeek])
+}
+
+// One practice session per user per day. practiceDate is the Berlin day as text, for example 2026-12-01.
+model PracticeSession {
+  id           String    @id @default(cuid())
+  userId       String
+  topic        String
+  questions    String[]
+  summary      String?
+  practiceDate String
+  createdAt    DateTime  @default(now())
+  completedAt  DateTime?
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  turns PracticeTurn[]
+
+  @@unique([userId, practiceDate])
+  @@index([practiceDate])
+  @@index([userId, createdAt])
+}
+
+model PracticeTurn {
+  id        String   @id @default(cuid())
+  sessionId String
+  position  Int
+  question  String
+  answer    String
+  feedback  String
+  createdAt DateTime @default(now())
+
+  session PracticeSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, position])
 }
 
 enum Role {
