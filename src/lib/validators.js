@@ -28,6 +28,14 @@ export const signupSchema = z.object({
     .max(100, "Password too long"),
 });
 
+export const practiceStartSchema = z.object({
+  topic: z
+    .string()
+    .trim()
+    .min(2, "Topic must be at least 2 characters")
+    .max(100, "Topic must be under 100 characters"),
+});
+
 export const bookingSchema = z.object({
   topic: z
     .string()
