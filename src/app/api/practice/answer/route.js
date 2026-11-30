@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/auth";
 import { errorResponse, readJson } from "@/lib/apiResponse";
 import { rateLimit } from "@/lib/rateLimit";
 import { practiceAnswerSchema } from "@/lib/validators";
-import { buildFeedbackMessages } from "@/lib/practice";
+import { buildFeedbackMessages, cleanPiece, cleanText } from "@/lib/practice";
 import { LlmError, streamLlm } from "@/lib/llm";
 import { practiceErrorResponse, tooManyRequests } from "@/lib/practiceApi";
 
@@ -109,8 +109,18 @@ export async function POST(req) {
 
     const stream = new ReadableStream({
       async start(controller) {
-        let feedback = first.value;
-        controller.enqueue(encoder.encode(first.value));
+        let feedback = "";
+
+        function send(piece) {
+          const clean = cleanPiece(piece);
+
+          if (clean) {
+            feedback += clean;
+            controller.enqueue(encoder.encode(clean));
+          }
+        }
+
+        send(first.value);
 
         try {
           while (true) {
@@ -120,11 +130,13 @@ export async function POST(req) {
               break;
             }
 
-            feedback += next.value;
-            controller.enqueue(encoder.encode(next.value));
+            send(next.value);
           }
 
-          await prisma.practiceTurn.update({ where: { id: turn.id }, data: { feedback } });
+          await prisma.practiceTurn.update({
+            where: { id: turn.id },
+            data: { feedback: cleanText(feedback) },
+          });
           controller.close();
         } catch (err) {
           console.error("PRACTICE STREAM ERROR:", err);
