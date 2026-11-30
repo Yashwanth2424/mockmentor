@@ -21,14 +21,7 @@ export default function RootLayout({ children }) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `
-                                          (function() {
-                                                const theme = localStorage.getItem("theme");
-                                                if (theme === "dark") {
-                                                      document.documentElement.classList.add("dark");
-                                                }
-                                          })();
-                                    `,
+            __html: `try { if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark"); } catch {}`,
           }}
         />
       </head>

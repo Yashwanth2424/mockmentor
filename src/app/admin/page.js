@@ -9,6 +9,7 @@ import UsersPanel from "./UsersPanel";
 import { FiGrid, FiUsers, FiMenu, FiX } from "react-icons/fi";
 import { formatDateTime } from "@/lib/time";
 import { fetcher } from "@/lib/fetcher";
+import { readSetting, saveSetting } from "@/lib/storage";
 import StatusBadge from "@/components/StatusBadge";
 import { STATUS_LABELS } from "@/lib/interviewStatus";
 import "./admin.css";
@@ -19,11 +20,11 @@ function subscribeToTab(callback) {
 }
 
 function getSavedTab() {
-  return localStorage.getItem("adminTab") || "dashboard";
+  return readSetting("adminTab") || "dashboard";
 }
 
 function setActiveTab(tab) {
-  localStorage.setItem("adminTab", tab);
+  saveSetting("adminTab", tab);
   window.dispatchEvent(new Event("admintab"));
 }
 

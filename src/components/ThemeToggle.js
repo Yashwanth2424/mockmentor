@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { FiSun, FiMoon } from "react-icons/fi";
+import { readSetting, saveSetting } from "@/lib/storage";
 import "./ThemeToggle.css";
 
 function subscribe(callback) {
@@ -10,7 +11,7 @@ function subscribe(callback) {
 }
 
 function getTheme() {
-  return localStorage.getItem("theme") || "light";
+  return readSetting("theme") || "light";
 }
 
 export default function ThemeToggle() {
@@ -21,7 +22,7 @@ export default function ThemeToggle() {
   }, [theme]);
 
   const toggleTheme = () => {
-    localStorage.setItem("theme", theme === "dark" ? "light" : "dark");
+    saveSetting("theme", theme === "dark" ? "light" : "dark");
     window.dispatchEvent(new Event("themechange"));
   };
 
