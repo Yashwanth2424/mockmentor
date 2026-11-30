@@ -4,6 +4,8 @@ import {
   buildFeedbackMessages,
   buildQuestionMessages,
   buildSummaryMessages,
+  cleanPiece,
+  cleanText,
   generateQuestions,
   parseQuestions,
 } from "../src/lib/practice.js";
@@ -133,4 +135,46 @@ test("the answer must have 1 to 2000 characters and a position from 0 to 6", () 
   assert.equal(practiceAnswerSchema.safeParse({ ...ok, answer: "x".repeat(2001) }).success, false);
   assert.equal(practiceAnswerSchema.safeParse({ ...ok, position: 7 }).success, false);
   assert.equal(practiceAnswerSchema.safeParse({ ...ok, position: 1.5 }).success, false);
+});
+
+test("cleanPiece removes stars and backticks", () => {
+  assert.equal(cleanPiece("**Strengths** use `useState`"), "Strengths use useState");
+});
+
+test("cleanPiece replaces special hyphens, dashes and quotes", () => {
+  assert.equal(
+    cleanPiece("component\u2011based \u2014 it\u2019s \u201Cgood\u201D"),
+    'component-based - it\'s "good"',
+  );
+});
+
+test("cleanPiece changes a piece of a stream without touching normal text", () => {
+  assert.equal(cleanPiece("Hello, world! C# and 5 > 3."), "Hello, world! C# and 5 > 3.");
+});
+
+test("cleanText removes spaces at line ends and extra empty lines", () => {
+  assert.equal(cleanText("  One.  \n\n\n\nTwo.   \n"), "One.\n\nTwo.");
+});
+
+test("the prompts ask for plain text and honest feedback", () => {
+  const feedback = buildFeedbackMessages("Q", "A")[0].content;
+  const summary = buildSummaryMessages("React", [])[0].content;
+
+  assert.ok(feedback.includes("never invent"));
+  assert.ok(feedback.includes("do not praise"));
+  assert.ok(summary.includes("exactly three short paragraphs"));
+  assert.ok(summary.includes("Be honest"));
+});
+
+test("an answer needs at least 3 letters or numbers", () => {
+  const check = (answer) =>
+    practiceAnswerSchema.safeParse({ sessionId: "abc", position: 0, answer });
+
+  assert.equal(check("..").success, false);
+  assert.equal(check("...").success, false);
+  assert.equal(check("?!?!").success, false);
+  assert.equal(check("no").success, false);
+  assert.equal(check("I don't know").success, true);
+  assert.equal(check("useState").success, true);
+  assert.equal(check("Ein Haus").success, true);
 });

@@ -121,6 +121,7 @@ test("an empty or too long answer gives 400", async () => {
 
   assert.equal((await answer(student, id, 0, "   ")).status, 400);
   assert.equal((await answer(student, id, 0, "x".repeat(2001))).status, 400);
+  assert.equal((await answer(student, id, 0, "..")).status, 400);
   assert.equal((await answer(student, id, 0)).status, 200);
 });
 
