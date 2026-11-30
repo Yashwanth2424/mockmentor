@@ -15,6 +15,43 @@ function dailyLimit() {
   return Number.isInteger(value) && value > 0 ? value : DEFAULT_DAILY_LIMIT;
 }
 
+const STALE_RESERVATION_MS = 2 * 60 * 1000;
+
+async function createSession(userId, topic, practiceDate) {
+  try {
+    return await prisma.practiceSession.create({
+      data: { userId, topic, practiceDate },
+      select: { id: true },
+    });
+  } catch (err) {
+    if (err.code === "P2002") {
+      return null;
+    }
+    throw err;
+  }
+}
+
+// A reservation that never got its questions was left by a request that died halfway.
+// After a few minutes it is removed, so the student does not lose the day.
+async function reserveDay(userId, topic, practiceDate) {
+  const session = await createSession(userId, topic, practiceDate);
+
+  if (session) {
+    return session;
+  }
+
+  const stale = await prisma.practiceSession.deleteMany({
+    where: {
+      userId,
+      practiceDate,
+      questions: { isEmpty: true },
+      createdAt: { lt: new Date(Date.now() - STALE_RESERVATION_MS) },
+    },
+  });
+
+  return stale.count > 0 ? createSession(userId, topic, practiceDate) : null;
+}
+
 export async function POST(req) {
   const limited = rateLimit(req, {
     key: "practice-start",
@@ -72,18 +109,10 @@ export async function POST(req) {
     }
 
     // Reserve the day before calling the AI. The unique index lets only one request win.
-    let session;
+    const session = await reserveDay(user.id, topic, practiceDate);
 
-    try {
-      session = await prisma.practiceSession.create({
-        data: { userId: user.id, topic, practiceDate },
-        select: { id: true },
-      });
-    } catch (err) {
-      if (err.code === "P2002") {
-        return errorResponse("You already practiced today. Come back tomorrow.", 409);
-      }
-      throw err;
+    if (!session) {
+      return errorResponse("You already practiced today. Come back tomorrow.", 409);
     }
 
     let questions;
