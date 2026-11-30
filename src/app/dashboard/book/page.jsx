@@ -95,11 +95,6 @@ export default function BookPage() {
     }
   }, [user, userLoading, router]);
 
-  useEffect(() => {
-    setSelectedMentor("");
-    setSelectedTime("");
-  }, [selectedDate]);
-
   function getMinDate() {
     return addDays(getZonedParts(new Date()).dateString, 1);
   }
@@ -255,7 +250,11 @@ export default function BookPage() {
                   type="date"
                   value={selectedDate}
                   min={getMinDate()}
-                  onChange={(e) => setSelectedDate(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedDate(e.target.value);
+                    setSelectedMentor("");
+                    setSelectedTime("");
+                  }}
                 />
               </div>
               <div className="input-group">
