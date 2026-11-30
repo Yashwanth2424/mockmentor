@@ -31,6 +31,8 @@ jobs:
       RESEND_API_KEY: re_ci_placeholder
       NEXT_PUBLIC_APP_URL: http://localhost:3000
       RATE_LIMIT_MULTIPLIER: "100"
+      LLM_PROVIDER: mock
+      PRACTICE_ENABLED: "true"
 
     steps:
       - uses: actions/checkout@v4
