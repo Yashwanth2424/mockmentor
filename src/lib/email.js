@@ -10,17 +10,17 @@ export async function sendEmail({ to, subject, html }) {
     throw new Error("Missing required email fields: to, subject, html");
   }
 
-  try {
-    const data = await resend.emails.send({
-      from: FROM_ADDRESS,
-      to,
-      subject,
-      html,
-    });
+  // Resend returns API errors instead of throwing them, so we throw them ourselves.
+  const { data, error } = await resend.emails.send({
+    from: FROM_ADDRESS,
+    to,
+    subject,
+    html,
+  });
 
-    return data;
-  } catch (err) {
-    console.error("EMAIL ERROR:", err);
-    throw err;
+  if (error) {
+    throw new Error(`Resend error: ${error.message}`);
   }
+
+  return data;
 }
