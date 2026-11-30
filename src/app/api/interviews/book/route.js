@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { requireAuth } from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
 import { successResponse, errorResponse } from "@/lib/apiResponse";
 import { sendEmail } from "@/lib/email";
 import { bookingConfirmationEmail } from "@/lib/emailTemplates";
@@ -31,7 +31,7 @@ export async function POST(req) {
   }
 
   try {
-    const user = requireAuth(req);
+    const user = requireRole(req, ["STUDENT"]);
 
     const body = await req.json();
 
@@ -148,6 +148,10 @@ export async function POST(req) {
 
     if (err.message === "Unauthorized") {
       return errorResponse("Unauthorized", 401);
+    }
+
+    if (err.message === "Forbidden") {
+      return errorResponse("Only students can book interviews", 403);
     }
 
     return errorResponse("Booking failed", 500);

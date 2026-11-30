@@ -1,6 +1,13 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { api, berlinSlot, findMentor, newStudent, randomWeekdayDate } from "./helpers.mjs";
+import {
+  api,
+  berlinSlot,
+  findMentor,
+  loginAsMentor,
+  newStudent,
+  randomWeekdayDate,
+} from "./helpers.mjs";
 
 let studentA;
 let studentB;
@@ -49,4 +56,21 @@ test("no password field in interview and mentor responses", async () => {
     assert.equal(res.status, 200);
     assert.ok(!JSON.stringify(res.json).includes('"password"'), `${path} leaks a password field`);
   }
+});
+
+test("a mentor cannot book an interview through the API", async () => {
+  const mentorCookie = await loginAsMentor();
+  const mentor = await findMentor(mentorCookie);
+
+  const res = await api("/api/interviews/book", {
+    method: "POST",
+    cookie: mentorCookie,
+    body: {
+      topic: "Self Booking",
+      mentorId: mentor.id,
+      date: berlinSlot(randomWeekdayDate(), "12:00"),
+    },
+  });
+
+  assert.equal(res.status, 403);
 });

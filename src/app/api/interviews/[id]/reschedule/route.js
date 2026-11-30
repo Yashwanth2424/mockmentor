@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { requireAuth } from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
 import { successResponse, errorResponse } from "@/lib/apiResponse";
 import { rescheduleSchema } from "@/lib/validators";
 import { getZonedParts } from "@/lib/time";
@@ -10,7 +10,7 @@ const publicUser = { select: { id: true, name: true, email: true } };
 
 export async function PATCH(req, { params }) {
   try {
-    const user = requireAuth(req);
+    const user = requireRole(req, ["STUDENT"]);
 
     const { id } = await params;
 
@@ -129,6 +129,9 @@ export async function PATCH(req, { params }) {
     console.error("RESCHEDULE ERROR:", err);
 
     if (err.message === "Unauthorized") return errorResponse("Unauthorized", 401);
+    if (err.message === "Forbidden") {
+      return errorResponse("Only students can reschedule interviews", 403);
+    }
 
     return errorResponse("Failed to reschedule interview", 500);
   }
