@@ -4,6 +4,7 @@ import { successResponse, errorResponse } from "@/lib/apiResponse";
 import { practiceErrorResponse } from "@/lib/practiceApi";
 import { DEMO_STUDENT_EMAIL } from "@/lib/demo";
 import { getZonedParts } from "@/lib/time";
+import { findPracticeSession } from "@/lib/practiceData";
 
 const SESSION_LIMIT = 20;
 
@@ -44,11 +45,14 @@ export async function GET(req) {
     }));
 
     const today = getZonedParts(new Date()).dateString;
+    const todayId = sessions.find((s) => s.practiceDate === today)?.id;
+    const todaySession = todayId ? await findPracticeSession(todayId, user.id) : null;
 
     return successResponse({
       enabled: process.env.PRACTICE_ENABLED === "true",
       demo: account.email === DEMO_STUDENT_EMAIL,
-      todaySessionId: sessions.find((s) => s.practiceDate === today)?.id ?? null,
+      // A session without questions is a reservation that is still being filled.
+      today: todaySession?.questions.length ? todaySession : null,
       sessions,
     });
   } catch (err) {

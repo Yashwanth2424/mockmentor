@@ -157,14 +157,15 @@ test("the status shows no session before practicing and the session after starti
   assert.equal(before.status, 200);
   assert.equal(before.json.data.enabled, true);
   assert.equal(before.json.data.demo, false);
-  assert.equal(before.json.data.todaySessionId, null);
+  assert.equal(before.json.data.today, null);
   assert.deepEqual(before.json.data.sessions, []);
 
   const started = await start(student);
   const after = await api("/api/practice", { cookie: student });
   const [session] = after.json.data.sessions;
 
-  assert.equal(after.json.data.todaySessionId, started.json.data.id);
+  assert.equal(after.json.data.today.id, started.json.data.id);
+  assert.equal(after.json.data.today.turns.length, 0);
   assert.equal(session.total, 7);
   assert.equal(session.answered, 0);
   assert.equal(session.completed, false);

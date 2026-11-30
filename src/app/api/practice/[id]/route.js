@@ -1,7 +1,7 @@
-import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { successResponse, errorResponse } from "@/lib/apiResponse";
 import { practiceErrorResponse } from "@/lib/practiceApi";
+import { findPracticeSession } from "@/lib/practiceData";
 
 export async function GET(req, { params }) {
   try {
@@ -9,28 +9,13 @@ export async function GET(req, { params }) {
 
     const { id } = await params;
 
-    const session = await prisma.practiceSession.findFirst({
-      where: { id, userId: user.id },
-      select: {
-        id: true,
-        topic: true,
-        questions: true,
-        summary: true,
-        completedAt: true,
-        turns: {
-          orderBy: { position: "asc" },
-          select: { position: true, question: true, answer: true, feedback: true },
-        },
-      },
-    });
+    const session = await findPracticeSession(id, user.id);
 
     if (!session) {
       return errorResponse("Practice session not found", 404);
     }
 
-    const { completedAt, ...rest } = session;
-
-    return successResponse({ ...rest, completed: Boolean(completedAt) });
+    return successResponse(session);
   } catch (err) {
     console.error("PRACTICE DETAIL ERROR:", err);
 
