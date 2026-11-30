@@ -148,3 +148,63 @@ test("finish before the last answer gives 409", async () => {
   assert.equal((await answer(student, id, 0)).status, 200);
   assert.equal((await finish(student, id)).status, 409);
 });
+
+test("the status shows no session before practicing and the session after starting", async () => {
+  const student = await newStudent("Practice Status");
+
+  const before = await api("/api/practice", { cookie: student });
+
+  assert.equal(before.status, 200);
+  assert.equal(before.json.data.enabled, true);
+  assert.equal(before.json.data.demo, false);
+  assert.equal(before.json.data.todaySessionId, null);
+  assert.deepEqual(before.json.data.sessions, []);
+
+  const started = await start(student);
+  const after = await api("/api/practice", { cookie: student });
+  const [session] = after.json.data.sessions;
+
+  assert.equal(after.json.data.todaySessionId, started.json.data.id);
+  assert.equal(session.total, 7);
+  assert.equal(session.answered, 0);
+  assert.equal(session.completed, false);
+});
+
+test("the status marks the demo student", async () => {
+  const demo = await login("yashwanth.student@example.com", "123456");
+  const res = await api("/api/practice", { cookie: demo });
+
+  assert.equal(res.status, 200);
+  assert.equal(res.json.data.demo, true);
+});
+
+test("a session shows its saved answers and feedback", async () => {
+  const { student, id } = await startedSession("Practice Detail");
+
+  await answer(student, id, 0, "My first answer");
+
+  const res = await api(`/api/practice/${id}`, { cookie: student });
+
+  assert.equal(res.status, 200);
+  assert.equal(res.json.data.questions.length, 7);
+  assert.equal(res.json.data.completed, false);
+  assert.equal(res.json.data.turns.length, 1);
+  assert.equal(res.json.data.turns[0].answer, "My first answer");
+  assert.ok(res.json.data.turns[0].feedback.includes("concrete example"));
+});
+
+test("another student can not read my session", async () => {
+  const { id } = await startedSession("Practice Private");
+  const other = await newStudent("Practice Snoop");
+
+  assert.equal((await api(`/api/practice/${id}`, { cookie: other })).status, 404);
+  assert.equal((await api("/api/practice/does-not-exist", { cookie: other })).status, 404);
+});
+
+test("the read routes need a student login", async () => {
+  const mentor = await loginAsMentor();
+
+  assert.equal((await api("/api/practice")).status, 401);
+  assert.equal((await api("/api/practice/abc")).status, 401);
+  assert.equal((await api("/api/practice", { cookie: mentor })).status, 403);
+});
