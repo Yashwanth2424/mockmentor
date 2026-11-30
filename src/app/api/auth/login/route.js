@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { comparePassword } from "@/lib/auth";
 import { createToken } from "@/lib/jwt";
-import { successResponse, errorResponse } from "@/lib/apiResponse";
+import { successResponse, errorResponse, readJson } from "@/lib/apiResponse";
 import { rateLimit } from "@/lib/rateLimit";
 import { loginSchema } from "@/lib/validators";
 
@@ -27,7 +27,11 @@ export async function POST(req) {
   }
 
   try {
-    const body = await req.json();
+    const body = await readJson(req);
+
+    if (body === null) {
+      return errorResponse("Invalid request body", 400);
+    }
 
     const parsed = loginSchema.safeParse(body);
 

@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
-import { successResponse, errorResponse } from "@/lib/apiResponse";
+import { successResponse, errorResponse, readJson } from "@/lib/apiResponse";
 import { availabilitySchema } from "@/lib/validators";
 
 export async function GET(req) {
@@ -26,7 +26,11 @@ export async function PATCH(req) {
   try {
     const mentor = requireRole(req, ["MENTOR"]);
 
-    const body = await req.json();
+    const body = await readJson(req);
+
+    if (body === null) {
+      return errorResponse("Invalid request body", 400);
+    }
 
     const parsed = availabilitySchema.safeParse(body);
 

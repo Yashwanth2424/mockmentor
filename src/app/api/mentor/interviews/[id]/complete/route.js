@@ -1,5 +1,5 @@
 import { requireRole } from "@/lib/auth";
-import { successResponse, errorResponse } from "@/lib/apiResponse";
+import { successResponse, errorResponse, readJson } from "@/lib/apiResponse";
 import { changeInterviewStatus } from "@/lib/changeInterviewStatus";
 import { completeSchema } from "@/lib/validators";
 
@@ -9,7 +9,13 @@ export async function PATCH(req, { params }) {
 
     const { id } = await params;
 
-    const parsed = completeSchema.safeParse(await req.json());
+    const body = await readJson(req);
+
+    if (body === null) {
+      return errorResponse("Invalid request body", 400);
+    }
+
+    const parsed = completeSchema.safeParse(body);
 
     if (!parsed.success) {
       const message = parsed.error.issues[0]?.message || "Invalid input";

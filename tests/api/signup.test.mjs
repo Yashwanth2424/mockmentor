@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { api } from "./helpers.mjs";
+import { API_URL, api } from "./helpers.mjs";
 
 test("two signups with the same email at once: one 201, one 400", async () => {
   const email = `test.same.${Date.now()}@example.com`;
@@ -12,4 +12,14 @@ test("two signups with the same email at once: one 201, one 400", async () => {
   ]);
 
   assert.deepEqual(results.map((r) => r.status).sort(), [201, 400]);
+});
+
+test("broken JSON gives 400, not 500", async () => {
+  const res = await fetch(`${API_URL}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{not json",
+  });
+
+  assert.equal(res.status, 400);
 });

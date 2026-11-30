@@ -19,3 +19,11 @@ export function errorResponse(message = "Something went wrong", status = 500) {
     { status },
   );
 }
+
+export async function readJson(req) {
+  try {
+    return await req.json();
+  } catch {
+    return null;
+  }
+}

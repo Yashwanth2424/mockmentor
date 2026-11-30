@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
-import { successResponse, errorResponse } from "@/lib/apiResponse";
+import { successResponse, errorResponse, readJson } from "@/lib/apiResponse";
 import { sendEmail } from "@/lib/email";
 import { bookingConfirmationEmail } from "@/lib/emailTemplates";
 import { rateLimit } from "@/lib/rateLimit";
@@ -33,7 +33,11 @@ export async function POST(req) {
   try {
     const user = requireRole(req, ["STUDENT"]);
 
-    const body = await req.json();
+    const body = await readJson(req);
+
+    if (body === null) {
+      return errorResponse("Invalid request body", 400);
+    }
 
     const parsed = bookingSchema.safeParse(body);
 

@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
-import { successResponse, errorResponse } from "@/lib/apiResponse";
+import { successResponse, errorResponse, readJson } from "@/lib/apiResponse";
 import { rescheduleSchema } from "@/lib/validators";
 import { getZonedParts } from "@/lib/time";
 import { canTransition } from "@/lib/interviewStatus";
@@ -14,7 +14,11 @@ export async function PATCH(req, { params }) {
 
     const { id } = await params;
 
-    const body = await req.json();
+    const body = await readJson(req);
+
+    if (body === null) {
+      return errorResponse("Invalid request body", 400);
+    }
 
     const parsed = rescheduleSchema.safeParse(body);
 
