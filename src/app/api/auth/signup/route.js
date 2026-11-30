@@ -53,6 +53,11 @@ export async function POST(req) {
 
     return successResponse({ message: "User created successfully", userId: user.id }, 201);
   } catch (err) {
+    // Two signups with the same email at the same moment can both pass the check above.
+    if (err.code === "P2002") {
+      return errorResponse("Email already registered", 400);
+    }
+
     console.error("SIGNUP ERROR:", err);
     return errorResponse("Internal server error", 500);
   }
