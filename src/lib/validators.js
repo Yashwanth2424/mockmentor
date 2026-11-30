@@ -72,7 +72,10 @@ export const availabilitySchema = z.object({
           message: "Start hour must be before end hour",
         }),
     )
-    .min(1, "At least one availability slot is required"),
+    .min(1, "At least one availability slot is required")
+    .refine((rows) => new Set(rows.map((row) => row.dayOfWeek)).size === rows.length, {
+      message: "Each day can only be added once",
+    }),
 });
 
 export const roleSchema = z.object({

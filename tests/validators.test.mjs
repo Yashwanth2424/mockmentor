@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { completeSchema, signupSchema } from "../src/lib/validators.js";
+import { availabilitySchema, completeSchema, signupSchema } from "../src/lib/validators.js";
 
 const valid = { rating: 4, feedback: "  Clear answers  ", strengths: " React ", improvements: "" };
 
@@ -64,4 +64,23 @@ test("signup trims the name and email and lowercases the email", () => {
   assert.equal(result.success, true);
   assert.equal(result.data.name, "Ravi");
   assert.equal(result.data.email, "ravi@example.com");
+});
+
+test("availability rejects the same day twice", () => {
+  const monday = { dayOfWeek: 1, startHour: 9, endHour: 12 };
+  const result = availabilitySchema.safeParse({
+    availability: [monday, { ...monday, startHour: 13, endHour: 17 }],
+  });
+  assert.equal(result.success, false);
+  assert.equal(result.error.issues[0].message, "Each day can only be added once");
+});
+
+test("availability accepts different days", () => {
+  const result = availabilitySchema.safeParse({
+    availability: [
+      { dayOfWeek: 1, startHour: 9, endHour: 12 },
+      { dayOfWeek: 2, startHour: 9, endHour: 12 },
+    ],
+  });
+  assert.equal(result.success, true);
 });
