@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { capitalizeWords } from "./format.js";
+import { capitalizeWords, hasEnoughText } from "./format.js";
 
 export const loginSchema = z.object({
   email: z
@@ -43,7 +43,8 @@ export const practiceAnswerSchema = z.object({
     .string()
     .trim()
     .min(1, "Please write an answer")
-    .max(2000, "Answer must be under 2000 characters"),
+    .max(2000, "Answer must be under 2000 characters")
+    .refine(hasEnoughText, "Please write a real answer with at least a few words"),
 });
 
 export const practiceFinishSchema = z.object({

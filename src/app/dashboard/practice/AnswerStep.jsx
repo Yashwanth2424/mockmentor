@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { hasEnoughText } from "@/lib/format";
 
 const ANSWER_MAX = 2000;
 
 export default function AnswerStep({ question, number, total, onSubmit }) {
   const [text, setText] = useState("");
 
-  const empty = text.trim().length === 0;
+  const ready = hasEnoughText(text);
 
   return (
     <div className="practice-card">
@@ -32,7 +33,7 @@ export default function AnswerStep({ question, number, total, onSubmit }) {
       <button
         type="button"
         className="practice-button"
-        disabled={empty}
+        disabled={!ready}
         onClick={() => onSubmit(text.trim())}
       >
         Get feedback
