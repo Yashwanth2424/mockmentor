@@ -72,6 +72,7 @@ export default function MentorPage() {
 
       if (!res.ok || !json.success) {
         toast.error(json.error || "Failed to accept");
+        mutate();
         return;
       }
 
@@ -96,6 +97,7 @@ export default function MentorPage() {
 
       if (!res.ok || !json.success) {
         toast.error(json.error || "Failed to reject");
+        mutate();
         return;
       }
 

@@ -46,7 +46,7 @@ export default function InterviewsPage() {
 
       if (!res.ok || !json.success) {
         toast.error(json.error || "Failed to cancel interview");
-
+        mutate();
         return;
       }
 

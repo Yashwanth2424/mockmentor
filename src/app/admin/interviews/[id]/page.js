@@ -36,6 +36,7 @@ export default function InterviewDetails() {
 
       if (!res.ok || !json.success) {
         toast.error(json.error || "Could not cancel");
+        mutate();
         return;
       }
 
