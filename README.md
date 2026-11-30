@@ -19,6 +19,7 @@ There are three roles: student, mentor and admin.
 - reschedule or cancel an interview
 - read the mentor's feedback after the interview
 - get a confirmation email when they book
+- practice with AI: answer 7 interview questions and get feedback (optional, see [AI practice](#ai-practice))
 
 **Mentors can:**
 
@@ -69,6 +70,7 @@ More: [landing page](screenshots/landing.png), [login page](screenshots/login.pn
 - SWR for fetching data on the client
 - Zod for validating request data
 - Resend for sending emails
+- Groq (free tier) or a local Ollama model for the optional AI practice
 - Deployed on Vercel
 
 ## How some things work
@@ -87,6 +89,35 @@ Note: Prisma 5 cannot describe partial indexes in `schema.prisma`, so they only 
 - API responses always look like `{ success, data }` or `{ success, error }`
 - simple rate limiting on login, signup and booking
 - the SWR cache is cleared when a user logs out
+
+## AI practice
+
+This part is optional and switched off by default. A student picks a topic and gets 7 interview questions. After each answer the feedback appears while it is written, and at the end there is a short summary. Each student can start one session per day. The feedback comes from a language model, so it can be wrong. The page says so.
+
+**How it is built.** [`src/lib/llm.js`](src/lib/llm.js) is the only file that talks to the AI, with plain `fetch` and no SDK. It supports three providers, chosen with `LLM_PROVIDER`: `mock` (fixed answers, the default, used in tests and CI), `groq` (free tier) and `ollama` (a model on your own computer). Groq and Ollama use the same request format, so they share one code path. The routes are `POST /api/practice/start`, `POST /api/practice/answer` (streams the feedback), `POST /api/practice/finish` and two `GET` routes for the page.
+
+**Why it cannot cost money or be abused.**
+
+- No payment method is needed. The Groq free tier works without a card.
+- `PRACTICE_ENABLED` must be `true`, otherwise every practice route answers 503. It is off by default.
+- One session per student per day is enforced by a unique index on `(userId, practiceDate)`. The route reserves the day before it calls the AI, so two clicks at the same moment cause one AI call, not two. If the AI fails, the reservation is removed.
+- At most `PRACTICE_DAILY_LIMIT` sessions per day for everyone (default 20).
+- The demo student cannot use the AI and sees a hand-written example instead.
+- Answers can have at most 2000 characters, and every AI call has a `max_tokens` limit with a hard cap in the code.
+- The API key is only read on the server. It never has a `NEXT_PUBLIC_` name.
+- The questions are checked with Zod before they are saved. The student's text goes only into the user message, never into the system prompt.
+
+**What it does not do.** The daily limit is a count, so many requests at the exact same moment could go a few sessions over it. The free tier of the AI provider has its own rate limits, and then the student sees a "try again later" message. The practice page is tested by hand, the routes are tested in CI with the mock provider.
+
+| Variable               | Meaning                                                  |
+| ---------------------- | -------------------------------------------------------- |
+| `PRACTICE_ENABLED`     | `true` turns the feature on. Anything else keeps it off. |
+| `LLM_PROVIDER`         | `mock` (default), `groq` or `ollama`                     |
+| `LLM_API_KEY`          | the Groq key, only needed for `groq`                     |
+| `LLM_MODEL`            | optional, replaces the default model of the provider     |
+| `PRACTICE_DAILY_LIMIT` | optional, sessions per day for all students (default 20) |
+
+To try it locally without an account or a key, set `PRACTICE_ENABLED=true` and `LLM_PROVIDER=mock` in your `.env`. The mock gives fixed questions and feedback.
 
 ## Demo accounts
 
@@ -149,6 +180,7 @@ The API tests check:
 - status changes: a student cancel and a mentor reject sent at the same moment give one 200 and one 409, and the final status matches the request that won
 - a mentor cannot complete an interview before it has started (400)
 - no `password` field in the interview and mentor responses
+- AI practice (with the mock provider): a student answers all questions and gets a summary, one session per day, two starts at the same moment give one 201 and one 409, the demo student and mentors are blocked, and nobody can read another student's session
 
 The pages themselves are checked by hand. Before a release I click through this list with the demo accounts:
 
@@ -160,6 +192,7 @@ The pages themselves are checked by hand. Before a release I click through this 
 6. Mentor: change the weekly availability and check that the Book page shows the new slots.
 7. Admin: filter interviews by status, cancel an interview, and change a user's role.
 8. Log out and open `/dashboard` (expect the login page).
+9. Student with your own account (`PRACTICE_ENABLED=true`, `LLM_PROVIDER=mock`): open AI Practice, answer all questions, read the summary, refresh in the middle of a session (expect to continue where you stopped), and open an old session under "Your sessions". The demo student sees the example instead.
 
 The `.env` file needs these values:
 
@@ -169,6 +202,8 @@ JWT_SECRET=a_random_string_of_at_least_32_characters
 RESEND_API_KEY=your_resend_api_key
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
+
+For the optional AI practice, see the variables in [AI practice](#ai-practice).
 
 ## Project structure
 
@@ -195,6 +230,12 @@ src/
 │   ├── interviewStatus.js       # allowed status changes and labels
 │   ├── changeInterviewStatus.js # safe status update used by the API
 │   ├── emailTemplates.js        # booking email
+│   ├── llm.js         # the only file that talks to the AI (mock, Groq, Ollama)
+│   ├── practice.js    # prompts and checks for AI practice
+│   ├── practiceApi.js # shared error answers of the practice routes
+│   ├── practiceData.js    # loads one practice session
+│   ├── practiceExample.js # fixed example shown to the demo student
+│   ├── demo.js        # the demo student's email
 │   ├── apiResponse.js # helpers for API responses
 │   ├── rateLimit.js   # rate limiting
 │   ├── env.js         # checks the environment variables
@@ -219,6 +260,7 @@ tests/api/             # API tests against the running app
 - All times use German time (Europe/Berlin). There is no timezone setting per user yet.
 - Emails are sent with Resend's test sender, so they only reach the email address of the Resend account.
 - The API has automated tests for the main rules, but the pages (the React UI) are still tested by hand.
+- The AI feedback comes from a language model and can be wrong or too general. On the free tier the provider can refuse requests when many people use it, and the app then asks the student to try again later.
 - The database is on Neon's free plan, which goes to sleep after a few minutes without use. The first request after that can take a few seconds, and Prisma prints a "connection closed" message in the console before it reconnects.
 
 ## Next steps
