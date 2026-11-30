@@ -1,14 +1,18 @@
 "use client";
 
-import { LayoutDashboard, CalendarPlus, ClipboardList, LogOut, X } from "lucide-react";
+import { LayoutDashboard, CalendarPlus, ClipboardList, Sparkles, LogOut, X } from "lucide-react";
 
 import { useRouter, usePathname } from "next/navigation";
-import { mutate } from "swr";
+import useSWR, { mutate } from "swr";
+import { fetcher } from "@/lib/fetcher";
 import "./sidebar.css";
 
 export default function Sidebar({ open, setOpen }) {
   const router = useRouter();
   const pathname = usePathname();
+
+  // The link only shows while the feature is switched on.
+  const { data: practice } = useSWR("/api/practice", fetcher, { revalidateOnFocus: false });
 
   function nav(path) {
     if (pathname === path) {
@@ -67,6 +71,16 @@ export default function Sidebar({ open, setOpen }) {
           <ClipboardList size={18} />
           My Interviews
         </button>
+
+        {practice?.enabled && (
+          <button
+            className={pathname.includes("/dashboard/practice") ? "active" : ""}
+            onClick={() => nav("/dashboard/practice")}
+          >
+            <Sparkles size={18} />
+            AI Practice
+          </button>
+        )}
       </div>
 
       <div className="sidebar-footer">
