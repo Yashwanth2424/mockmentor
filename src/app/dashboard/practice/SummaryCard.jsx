@@ -7,7 +7,7 @@ export default function SummaryCard({ summary }) {
         <p>{summary}</p>
       </div>
 
-      <p className="practice-hint">Well done. Come back tomorrow for a new session.</p>
+      <p className="practice-hint">Come back tomorrow for a new session.</p>
     </div>
   );
 }
