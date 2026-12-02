@@ -6,7 +6,7 @@ import styles from "./page.module.css";
 
 import ThemeToggle from "@/components/ThemeToggle";
 
-import { FiCalendar, FiMessageCircle, FiList, FiHeart, FiMenu, FiX } from "react-icons/fi";
+import { FiCalendar, FiMessageCircle, FiList, FiCpu, FiHeart, FiMenu, FiX } from "react-icons/fi";
 
 export default function Home() {
   const router = useRouter();
@@ -123,6 +123,15 @@ export default function Home() {
           <FiList className={styles.icon} />
           <h3>Track Your Interviews</h3>
           <p>See every interview, its status and the feedback you got in one place.</p>
+        </div>
+
+        <div className={styles.featureCard}>
+          <FiCpu className={styles.icon} />
+          <h3>Practice with AI</h3>
+          <p>
+            Answer 7 questions on a topic you choose and get feedback on each one. See an example
+            with the demo student, or create a free account for one real session per day.
+          </p>
         </div>
       </section>
 

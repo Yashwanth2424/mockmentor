@@ -126,10 +126,10 @@
 
 .features {
   width: 100%;
-  max-width: 1000px;
+  max-width: 760px;
   margin: 96px auto 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
 }
 
