@@ -17,6 +17,7 @@ There are three roles: student, mentor and admin.
 - book an interview by choosing a topic, a date, a mentor and a time slot
 - see their interviews and the status (pending, accepted, rejected, completed, cancelled)
 - reschedule or cancel an interview
+- join the interview with the meeting link the mentor adds
 - read the mentor's feedback after the interview
 - get a confirmation email when they book
 - practice with AI: answer 7 interview questions and get feedback (optional, see [AI practice](#ai-practice))
@@ -82,6 +83,8 @@ More: [landing page](screenshots/landing.png), [login page](screenshots/login.pn
 Note: Prisma 5 cannot describe partial indexes in `schema.prisma`, so they only exist in the migration file. If a future `prisma migrate dev` tries to drop them, remove those `DROP INDEX` lines from the new migration.
 
 **Status changes.** The allowed changes are listed in one place, [`src/lib/interviewStatus.js`](src/lib/interviewStatus.js): for example, only a PENDING interview can be accepted or rejected, and only an ACCEPTED one can be completed. Each change is one database update with the expected status inside the `where`, so the status check and the write happen together. If a student cancels while the mentor rejects at the same moment, only the first request changes the row, and the second gets a 409 ("This interview was already changed"). This is tested in [`tests/api/status.test.mjs`](tests/api/status.test.mjs). A mentor can complete an interview only after its start time.
+
+**Meeting link.** The interview itself does not happen inside the app, there is no built-in video call. After a mentor accepts an interview, the mentor can paste a link to their own meeting room (Google Meet, Zoom and so on), and the student sees a "Join interview" button. The link must start with `https://`, it is checked on the server and again on the student page, and the button opens it in a new tab with `rel="noopener noreferrer"`. Only the mentor of that interview can change it, and only while it is ACCEPTED. This is tested in [`tests/api/meetingLink.test.mjs`](tests/api/meetingLink.test.mjs).
 
 **Other details:**
 
@@ -195,6 +198,7 @@ The pages themselves are checked by hand. Before a release I click through this 
 7. Admin: filter interviews by status, cancel an interview, and change a user's role.
 8. Log out and open `/dashboard` (expect the login page).
 9. Student with your own account (`PRACTICE_ENABLED=true`, `LLM_PROVIDER=mock`): open AI Practice, answer all questions, read the summary, refresh in the middle of a session (expect to continue where you stopped), and open an old session under "Your sessions". The demo student sees the example instead.
+10. Mentor: open an accepted interview and save a meeting link (try `http://x.com` and expect an error). Student: open the interview and click "Join interview" (expect a new tab). Mentor: empty the field and save, then check that the student sees the "no link yet" text.
 
 The `.env` file needs these values:
 
