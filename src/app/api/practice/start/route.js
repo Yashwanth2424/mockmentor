@@ -52,6 +52,9 @@ async function reserveDay(userId, topic, practiceDate) {
   return stale.count > 0 ? createSession(userId, topic, practiceDate) : null;
 }
 
+// The AI can take a while. Vercel would otherwise use the default time limit of the plan.
+export const maxDuration = 60;
+
 export async function POST(req) {
   const limited = rateLimit(req, {
     key: "practice-start",

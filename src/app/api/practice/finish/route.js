@@ -6,6 +6,9 @@ import { practiceFinishSchema } from "@/lib/validators";
 import { generateSummary } from "@/lib/practice";
 import { practiceErrorResponse, tooManyRequests } from "@/lib/practiceApi";
 
+// The AI can take a while. Vercel would otherwise use the default time limit of the plan.
+export const maxDuration = 60;
+
 export async function POST(req) {
   const limited = rateLimit(req, {
     key: "practice-finish",
