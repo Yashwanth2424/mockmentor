@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { availabilitySchema, completeSchema, signupSchema } from "../src/lib/validators.js";
+import {
+  availabilitySchema,
+  completeSchema,
+  meetingLinkSchema,
+  signupSchema,
+} from "../src/lib/validators.js";
 
 const valid = { rating: 4, feedback: "  Clear answers  ", strengths: " React ", improvements: "" };
 
@@ -83,4 +88,35 @@ test("availability accepts different days", () => {
     ],
   });
   assert.equal(result.success, true);
+});
+
+test("a meeting link must start with https://", () => {
+  const ok = meetingLinkSchema.safeParse({
+    meetingLink: "  https://meet.google.com/abc-defg-hij  ",
+  });
+
+  assert.equal(ok.success, true);
+  assert.equal(ok.data.meetingLink, "https://meet.google.com/abc-defg-hij");
+
+  for (const bad of [
+    "http://meet.google.com/abc",
+    "javascript:alert(1)",
+    "ftp://example.com/file",
+    "meet.google.com/abc",
+    "https://localhost/room",
+    "https://user:secret@example.com/room",
+    "just some text",
+  ]) {
+    assert.equal(meetingLinkSchema.safeParse({ meetingLink: bad }).success, false, bad);
+  }
+});
+
+test("an empty meeting link removes the link", () => {
+  assert.equal(meetingLinkSchema.safeParse({ meetingLink: "   " }).data.meetingLink, null);
+});
+
+test("a meeting link can have at most 300 characters", () => {
+  const long = `https://example.com/${"a".repeat(300)}`;
+
+  assert.equal(meetingLinkSchema.safeParse({ meetingLink: long }).success, false);
 });

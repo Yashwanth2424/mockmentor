@@ -7,6 +7,20 @@ export function hasEnoughText(text) {
   return (String(text ?? "").match(/[\p{L}\p{N}]/gu) || []).length >= 3;
 }
 
+// A meeting link must be a normal https address. Other kinds, like javascript: links,
+// could run code when someone clicks them.
+export function isHttpsUrl(text) {
+  try {
+    const url = new URL(text);
+
+    return (
+      url.protocol === "https:" && url.hostname.includes(".") && !url.username && !url.password
+    );
+  } catch {
+    return false;
+  }
+}
+
 const HTML_ESCAPES = {
   "&": "&amp;",
   "<": "&lt;",

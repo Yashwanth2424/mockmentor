@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { capitalizeWords, hasEnoughText } from "./format.js";
+import { capitalizeWords, hasEnoughText, isHttpsUrl } from "./format.js";
 
 export const loginSchema = z.object({
   email: z
@@ -26,6 +26,19 @@ export const signupSchema = z.object({
     .string()
     .min(6, "Password must be at least 6 characters")
     .max(100, "Password too long"),
+});
+
+// An empty text removes the link.
+export const meetingLinkSchema = z.object({
+  meetingLink: z
+    .string()
+    .trim()
+    .max(300, "Link must be under 300 characters")
+    .refine(
+      (value) => value === "" || isHttpsUrl(value),
+      "Please enter a link that starts with https://",
+    )
+    .transform((value) => value || null),
 });
 
 export const practiceStartSchema = z.object({
