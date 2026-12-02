@@ -9,6 +9,7 @@ import { ArrowLeft, Calendar, CheckCircle, Clock, User, Mail, XCircle } from "lu
 import { formatDateTime } from "@/lib/time";
 
 import { fetcher } from "@/lib/fetcher";
+import { isHttpsUrl } from "@/lib/format";
 import StatusBadge from "@/components/StatusBadge";
 import { STATUS_LABELS } from "@/lib/interviewStatus";
 
@@ -153,6 +154,27 @@ export default function InterviewDetailsPage() {
             <div className="info-value">{interview.mentor?.email || "N/A"}</div>
           </div>
         </div>
+
+        {interview.status === "ACCEPTED" && (
+          <div className="meeting-box">
+            <h3>Meeting</h3>
+
+            {isHttpsUrl(interview.meetingLink || "") ? (
+              <a
+                className="join-btn"
+                href={interview.meetingLink}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Join interview
+              </a>
+            ) : (
+              <p className="no-feedback">
+                Your mentor has not added a meeting link yet. Check back before the interview.
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="feedback-box">
           <h3>Mentor Feedback</h3>
