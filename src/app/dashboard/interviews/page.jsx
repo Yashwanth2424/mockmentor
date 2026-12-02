@@ -11,6 +11,7 @@ import SkeletonInterviewCard from "@/components/skeletons/SkeletonInterviewCard"
 import { fetcher } from "@/lib/fetcher";
 import StatusBadge from "@/components/StatusBadge";
 import { canTransition } from "@/lib/interviewStatus";
+import { isHttpsUrl } from "@/lib/format";
 
 import RescheduleModal from "./RescheduleModal";
 import "./interviews.css";
@@ -144,6 +145,18 @@ export default function InterviewsPage() {
                       Reschedule
                     </button>
                   </>
+                )}
+
+                {i.status === "ACCEPTED" && isHttpsUrl(i.meetingLink || "") && (
+                  <a
+                    className="join-link"
+                    href={i.meetingLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    Join
+                  </a>
                 )}
 
                 <button
