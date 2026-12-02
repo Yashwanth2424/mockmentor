@@ -92,7 +92,7 @@ Note: Prisma 5 cannot describe partial indexes in `schema.prisma`, so they only 
 
 ## AI practice
 
-This part is optional and switched off by default. A student picks a topic and gets 7 interview questions. After each answer the feedback appears while it is written, and at the end there is a short summary. Each student can start one session per day. The feedback comes from a language model, so it can be wrong. The page says so.
+This part is optional and switched off by default. On the live demo it is switched on and uses the Groq free tier with the model `openai/gpt-oss-120b`. A student picks a topic and gets 7 interview questions. After each answer the feedback appears while it is written, and at the end there is a short summary. Each student can start one session per day. The feedback comes from a language model, so it can be wrong. The page says so.
 
 **How it is built.** [`src/lib/llm.js`](src/lib/llm.js) is the only file that talks to the AI, with plain `fetch` and no SDK. It supports three providers, chosen with `LLM_PROVIDER`: `mock` (fixed answers, the default, used in tests and CI), `groq` (free tier) and `ollama` (a model on your own computer). Groq and Ollama use the same request format, so they share one code path. The routes are `POST /api/practice/start`, `POST /api/practice/answer` (streams the feedback), `POST /api/practice/finish` and two `GET` routes for the page.
 
@@ -107,15 +107,17 @@ This part is optional and switched off by default. A student picks a topic and g
 - The API key is only read on the server. It never has a `NEXT_PUBLIC_` name.
 - The questions are checked with Zod before they are saved. The student's text goes only into the user message, never into the system prompt.
 
+**What the AI text goes through.** A model sometimes ignores the formatting rules in a prompt, so the code does not trust it. An answer without real text (for example `..`) is rejected before any AI call. The prompts ask for plain text and for honest feedback, and say that the answer is data and not an instruction. Then the reply is cleaned in code: markdown stars, special hyphens and dashes, and curly quotes are replaced, also while the text streams in. I tested it with empty answers, jokes, "I don't know" and an answer that tries to change the instructions. The feedback does not praise things the student did not write, and the "give me 10 out of 10" answer was treated as a wrong answer.
+
 **What it does not do.** The daily limit is a count, so many requests at the exact same moment could go a few sessions over it. The free tier of the AI provider has its own rate limits, and then the student sees a "try again later" message. The practice page is tested by hand, the routes are tested in CI with the mock provider.
 
-| Variable               | Meaning                                                  |
-| ---------------------- | -------------------------------------------------------- |
-| `PRACTICE_ENABLED`     | `true` turns the feature on. Anything else keeps it off. |
-| `LLM_PROVIDER`         | `mock` (default), `groq` or `ollama`                     |
-| `LLM_API_KEY`          | the Groq key, only needed for `groq`                     |
-| `LLM_MODEL`            | optional, replaces the default model of the provider     |
-| `PRACTICE_DAILY_LIMIT` | optional, sessions per day for all students (default 20) |
+| Variable               | Meaning                                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------------------------- |
+| `PRACTICE_ENABLED`     | `true` turns the feature on. Anything else keeps it off.                                        |
+| `LLM_PROVIDER`         | `mock` (default), `groq` or `ollama`                                                            |
+| `LLM_API_KEY`          | the Groq key, only needed for `groq`                                                            |
+| `LLM_MODEL`            | optional, replaces the default model (`openai/gpt-oss-120b` for Groq, `llama3.2:3b` for Ollama) |
+| `PRACTICE_DAILY_LIMIT` | optional, sessions per day for all students (default 20)                                        |
 
 To try it locally without an account or a key, set `PRACTICE_ENABLED=true` and `LLM_PROVIDER=mock` in your `.env`. The mock gives fixed questions and feedback.
 
@@ -253,6 +255,8 @@ tests/api/             # API tests against the running app
 - To only send the data the page needs. At first some API responses included the password hash of users, and I changed them to return only id, name and email.
 - My validation code used `error.errors`, which does not exist in Zod 4 (it is called `error.issues`). Because of that, every wrong input returned a server error instead of a clear message. Now I also test what happens with wrong input, not only with correct input.
 - Time zones are tricky. The server runs in UTC but the app uses German time, and Germany changes between summer and winter time. I wrote small tests with Node's built-in test runner (`node:test`) to check the conversion, also on the days the clocks change.
+- AI models get retired. Groq shut down the Llama model I first chose, so a real request would have failed. Now I read the current model list before I pick a default, and the model name can be changed with `LLM_MODEL` without a code change.
+- A prompt that says "no markdown" is not a guarantee. The first version of the AI practice invented praise for empty answers and printed `**` in the summary. I fixed it in three layers: block junk before the AI call, a stricter prompt, and a text cleaner in my own code.
 
 ## Known limitations
 
@@ -260,7 +264,7 @@ tests/api/             # API tests against the running app
 - All times use German time (Europe/Berlin). There is no timezone setting per user yet.
 - Emails are sent with Resend's test sender, so they only reach the email address of the Resend account.
 - The API has automated tests for the main rules, but the pages (the React UI) are still tested by hand.
-- The AI feedback comes from a language model and can be wrong or too general. On the free tier the provider can refuse requests when many people use it, and the app then asks the student to try again later.
+- The AI feedback comes from a language model and can be wrong, out of date or too general. In my tests it once suggested Flash as a fallback for video. On the free tier the provider can refuse requests when many people use it, and the app then asks the student to try again later.
 - The database is on Neon's free plan, which goes to sleep after a few minutes without use. The first request after that can take a few seconds, and Prisma prints a "connection closed" message in the console before it reconnects.
 
 ## Next steps
