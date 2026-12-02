@@ -12,6 +12,7 @@ import StatusBadge from "@/components/StatusBadge";
 import { STATUS_LABELS } from "@/lib/interviewStatus";
 import AvailabilityForm from "./AvailabilityForm";
 import FeedbackModal from "./FeedbackModal";
+import MeetingLinkForm from "./MeetingLinkForm";
 import "./mentor.css";
 
 export default function MentorPage() {
@@ -211,6 +212,15 @@ export default function MentorPage() {
                           Reject
                         </button>
                       </div>
+                    )}
+
+                    {i.status === "ACCEPTED" && (
+                      <MeetingLinkForm
+                        key={i.meetingLink || ""}
+                        interviewId={i.id}
+                        initial={i.meetingLink}
+                        onSaved={mutate}
+                      />
                     )}
 
                     {i.status === "ACCEPTED" && new Date(i.date) <= new Date() && (

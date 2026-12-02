@@ -381,3 +381,48 @@
     flex: 1;
   }
 }
+
+/* MEETING LINK */
+
+.meeting-link-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.meeting-link-label {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.meeting-link-row {
+  display: flex;
+  gap: 8px;
+}
+
+.meeting-link-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.meeting-link-save {
+  flex: 0 0 auto;
+}
+
+.meeting-link-hint {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.meeting-link-error {
+  color: var(--danger);
+}
