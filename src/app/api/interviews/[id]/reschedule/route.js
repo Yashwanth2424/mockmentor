@@ -114,7 +114,7 @@ export async function PATCH(req, { params }) {
         id,
         action: "reschedule",
         owner: { userId: user.id },
-        data: { date: selectedDate, mentorId },
+        data: { date: selectedDate, mentorId, meetingLink: null },
         include: { mentor: publicUser },
       });
     } catch (err) {
