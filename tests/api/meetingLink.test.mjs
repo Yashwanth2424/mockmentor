@@ -106,3 +106,23 @@ test("an unknown interview gives 404 and no login gives 401", async () => {
   assert.equal((await saveLink("does-not-exist", LINK)).status, 404);
   assert.equal((await saveLink("does-not-exist", LINK, null)).status, 401);
 });
+
+test("rescheduling removes the old link", async () => {
+  const id = await accepted("14:00");
+
+  await saveLink(id, LINK);
+
+  const moved = await api(`/api/interviews/${id}/reschedule`, {
+    method: "PATCH",
+    cookie: student,
+    body: { date: berlinSlot(day, "14:30"), mentorId: mentor.id },
+  });
+
+  assert.equal(moved.status, 200);
+  assert.equal(moved.json.data.status, "PENDING");
+  assert.equal(moved.json.data.meetingLink, null);
+
+  const seen = await api(`/api/interviews/${id}`, { cookie: student });
+
+  assert.equal(seen.json.data.meetingLink, null);
+});
