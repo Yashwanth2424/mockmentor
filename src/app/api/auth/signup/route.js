@@ -3,6 +3,7 @@ import { hashPassword } from "@/lib/auth";
 import { successResponse, errorResponse, readJson } from "@/lib/apiResponse";
 import { rateLimit } from "@/lib/rateLimit";
 import { signupSchema } from "@/lib/validators";
+import { canReceiveMail } from "@/lib/emailDomain";
 import { NextResponse } from "next/server";
 
 export async function POST(req) {
@@ -47,6 +48,17 @@ export async function POST(req) {
 
     if (existingUser) {
       return errorResponse("Email already registered", 400);
+    }
+
+    if (process.env.EMAIL_DOMAIN_CHECK === "true") {
+      const domain = email.split("@")[1];
+
+      if (!(await canReceiveMail(domain))) {
+        return errorResponse(
+          "This email domain can not receive mail. Please check the address.",
+          400,
+        );
+      }
     }
 
     const hashedPassword = await hashPassword(password);
