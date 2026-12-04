@@ -122,6 +122,12 @@ This part is optional and switched off by default. On the live demo it is switch
 | `LLM_MODEL`            | optional, replaces the default model (`openai/gpt-oss-120b` for Groq, `llama3.2:3b` for Ollama) |
 | `PRACTICE_DAILY_LIMIT` | optional, sessions per day for all students (default 20)                                        |
 
+For signup there is one more optional variable:
+
+| Variable             | Meaning                                                                                                                                 |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `EMAIL_DOMAIN_CHECK` | `true` makes signup refuse email domains that do not exist or accept no mail. Off by default, because test addresses use `example.com`. |
+
 To try it locally without an account or a key, set `PRACTICE_ENABLED=true` and `LLM_PROVIDER=mock` in your `.env`. The mock gives fixed questions and feedback.
 
 ## Demo accounts
@@ -268,6 +274,7 @@ tests/api/             # API tests against the running app
 - All times use German time (Europe/Berlin). There is no timezone setting per user yet.
 - Emails are sent with Resend's test sender, so they only reach the email address of the Resend account.
 - The API has automated tests for the main rules, but the pages (the React UI) are still tested by hand.
+- Emails are not verified. The server can check that the domain of an email address accepts mail (switch `EMAIL_DOMAIN_CHECK=true`), but it cannot know that the person owns the address. A verification link needs an email sender that can reach any address, and Resend's test sender cannot.
 - The AI feedback comes from a language model and can be wrong, out of date or too general. In my tests it once suggested Flash as a fallback for video. On the free tier the provider can refuse requests when many people use it, and the app then asks the student to try again later.
 - The database is on Neon's free plan, which goes to sleep after a few minutes without use. The first request after that can take a few seconds, and Prisma prints a "connection closed" message in the console before it reconnects.
 
