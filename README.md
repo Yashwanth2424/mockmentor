@@ -238,7 +238,9 @@ src/
 │   ├── jwt.js         # create and verify tokens
 │   ├── validators.js  # Zod schemas
 │   ├── time.js        # Berlin time helpers and date format
-│   ├── format.js      # title case and HTML escaping
+│   ├── format.js      # title case, HTML escaping and the https link check
+│   ├── emailDomain.js # checks that an email domain can receive mail
+│   ├── storage.js     # reads and saves browser settings, with a fallback if storage is blocked
 │   ├── fetcher.js     # shared data loader for SWR
 │   ├── slots.js       # free time slots for booking and rescheduling
 │   ├── interviewStatus.js       # allowed status changes and labels
