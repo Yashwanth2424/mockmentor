@@ -84,7 +84,7 @@ Note: Prisma 5 cannot describe partial indexes in `schema.prisma`, so they only 
 
 **Status changes.** The allowed changes are listed in one place, [`src/lib/interviewStatus.js`](src/lib/interviewStatus.js): for example, only a PENDING interview can be accepted or rejected, and only an ACCEPTED one can be completed. Each change is one database update with the expected status inside the `where`, so the status check and the write happen together. If a student cancels while the mentor rejects at the same moment, only the first request changes the row, and the second gets a 409 ("This interview was already changed"). This is tested in [`tests/api/status.test.mjs`](tests/api/status.test.mjs). A mentor can complete an interview only after its start time.
 
-**Meeting link.** The interview itself does not happen inside the app, there is no built-in video call. After a mentor accepts an interview, the mentor can paste a link to their own meeting room (Google Meet, Zoom and so on), and the student sees a "Join interview" button. The link must start with `https://`, it is checked on the server and again on the student page, and the button opens it in a new tab with `rel="noopener noreferrer"`. Only the mentor of that interview can change it, and only while it is ACCEPTED. This is tested in [`tests/api/meetingLink.test.mjs`](tests/api/meetingLink.test.mjs).
+**Meeting link.** The interview itself does not happen inside the app, there is no built-in video call. After a mentor accepts an interview, the mentor can paste a link to their own meeting room (Google Meet, Zoom and so on), and the student sees a "Join interview" button. The link must start with `https://`, it is checked on the server and again on the student page, and the button opens it in a new tab with `rel="noopener noreferrer"`. Only the mentor of that interview can change it, and only while it is ACCEPTED. If the student reschedules, the link is removed, because the new time may be with another mentor. This is tested in [`tests/api/meetingLink.test.mjs`](tests/api/meetingLink.test.mjs).
 
 **Other details:**
 
@@ -99,7 +99,7 @@ This part is optional and switched off by default. On the live demo it is switch
 
 **How it is built.** [`src/lib/llm.js`](src/lib/llm.js) is the only file that talks to the AI, with plain `fetch` and no SDK. It supports three providers, chosen with `LLM_PROVIDER`: `mock` (fixed answers, the default, used in tests and CI), `groq` (free tier) and `ollama` (a model on your own computer). Groq and Ollama use the same request format, so they share one code path. The routes are `POST /api/practice/start`, `POST /api/practice/answer` (streams the feedback), `POST /api/practice/finish` and two `GET` routes for the page.
 
-**Why it cannot cost money or be abused.**
+**Why it should not cost money or be easy to abuse.**
 
 - No payment method is needed. The Groq free tier works without a card.
 - `PRACTICE_ENABLED` must be `true`, otherwise every practice route answers 503. It is off by default.
@@ -180,7 +180,7 @@ npm run build && npm start   # in one terminal
 npm run test:api             # in another terminal
 ```
 
-GitHub Actions runs everything on every push (see `.github/workflows/ci.yml`): format check, lint, unit tests, then it starts a PostgreSQL 16 database, runs the migrations and the seed, builds and starts the app, and runs the API tests against it.
+GitHub Actions runs everything on every push to `main` and on every pull request into `main` (see `.github/workflows/ci.yml`): format check, lint, unit tests, then it starts a PostgreSQL 16 database, runs the migrations and the seed, builds and starts the app, and runs the API tests against it.
 
 The API tests check:
 
@@ -191,6 +191,8 @@ The API tests check:
 - status changes: a student cancel and a mentor reject sent at the same moment give one 200 and one 409, and the final status matches the request that won
 - a mentor cannot complete an interview before it has started (400)
 - no `password` field in the interview and mentor responses
+- meeting link: only `https://` links are accepted, only the mentor of that interview can save one, only while it is ACCEPTED, an empty value removes it, and rescheduling removes it
+- signup: two signups with the same email at the same moment give one 201 and one 400, and broken JSON gives 400, not 500
 - AI practice (with the mock provider): a student answers all questions and gets a summary, one session per day, two starts at the same moment give one 201 and one 409, the demo student and mentors are blocked, and nobody can read another student's session
 
 The pages themselves are checked by hand. Before a release I click through this list with the demo accounts:
@@ -236,7 +238,9 @@ src/
 │   ├── jwt.js         # create and verify tokens
 │   ├── validators.js  # Zod schemas
 │   ├── time.js        # Berlin time helpers and date format
-│   ├── format.js      # title case and HTML escaping
+│   ├── format.js      # title case, HTML escaping and the https link check
+│   ├── emailDomain.js # checks that an email domain can receive mail
+│   ├── storage.js     # reads and saves browser settings, with a fallback if storage is blocked
 │   ├── fetcher.js     # shared data loader for SWR
 │   ├── slots.js       # free time slots for booking and rescheduling
 │   ├── interviewStatus.js       # allowed status changes and labels
@@ -266,6 +270,8 @@ tests/api/             # API tests against the running app
 - My validation code used `error.errors`, which does not exist in Zod 4 (it is called `error.issues`). Because of that, every wrong input returned a server error instead of a clear message. Now I also test what happens with wrong input, not only with correct input.
 - Time zones are tricky. The server runs in UTC but the app uses German time, and Germany changes between summer and winter time. I wrote small tests with Node's built-in test runner (`node:test`) to check the conversion, also on the days the clocks change.
 - AI models get retired. Groq shut down the Llama model I first chose, so a real request would have failed. Now I read the current model list before I pick a default, and the model name can be changed with `LLM_MODEL` without a code change.
+- Run a database migration on production before the code that needs it goes live. I merged code that read a new column before the production database had it, so for a while the interview pages on the live site could have failed. The migration only adds an empty column, so it was safe to fix afterwards, but next time I run it first.
+- Check which Vercel project owns the live domain before changing its settings. I had two projects for the same repository and first changed the wrong one.
 - A prompt that says "no markdown" is not a guarantee. The first version of the AI practice invented praise for empty answers and printed `**` in the summary. I fixed it in three layers: block junk before the AI call, a stricter prompt, and a text cleaner in my own code.
 
 ## Known limitations
