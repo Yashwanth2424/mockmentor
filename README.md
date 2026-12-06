@@ -84,7 +84,7 @@ Note: Prisma 5 cannot describe partial indexes in `schema.prisma`, so they only 
 
 **Status changes.** The allowed changes are listed in one place, [`src/lib/interviewStatus.js`](src/lib/interviewStatus.js): for example, only a PENDING interview can be accepted or rejected, and only an ACCEPTED one can be completed. Each change is one database update with the expected status inside the `where`, so the status check and the write happen together. If a student cancels while the mentor rejects at the same moment, only the first request changes the row, and the second gets a 409 ("This interview was already changed"). This is tested in [`tests/api/status.test.mjs`](tests/api/status.test.mjs). A mentor can complete an interview only after its start time.
 
-**Meeting link.** The interview itself does not happen inside the app, there is no built-in video call. After a mentor accepts an interview, the mentor can paste a link to their own meeting room (Google Meet, Zoom and so on), and the student sees a "Join interview" button. The link must start with `https://`, it is checked on the server and again on the student page, and the button opens it in a new tab with `rel="noopener noreferrer"`. Only the mentor of that interview can change it, and only while it is ACCEPTED. This is tested in [`tests/api/meetingLink.test.mjs`](tests/api/meetingLink.test.mjs).
+**Meeting link.** The interview itself does not happen inside the app, there is no built-in video call. After a mentor accepts an interview, the mentor can paste a link to their own meeting room (Google Meet, Zoom and so on), and the student sees a "Join interview" button. The link must start with `https://`, it is checked on the server and again on the student page, and the button opens it in a new tab with `rel="noopener noreferrer"`. Only the mentor of that interview can change it, and only while it is ACCEPTED. If the student reschedules, the link is removed, because the new time may be with another mentor. This is tested in [`tests/api/meetingLink.test.mjs`](tests/api/meetingLink.test.mjs).
 
 **Other details:**
 
@@ -180,7 +180,7 @@ npm run build && npm start   # in one terminal
 npm run test:api             # in another terminal
 ```
 
-GitHub Actions runs everything on every push (see `.github/workflows/ci.yml`): format check, lint, unit tests, then it starts a PostgreSQL 16 database, runs the migrations and the seed, builds and starts the app, and runs the API tests against it.
+GitHub Actions runs everything on every push to `main` and on every pull request into `main` (see `.github/workflows/ci.yml`): format check, lint, unit tests, then it starts a PostgreSQL 16 database, runs the migrations and the seed, builds and starts the app, and runs the API tests against it.
 
 The API tests check:
 
@@ -191,6 +191,8 @@ The API tests check:
 - status changes: a student cancel and a mentor reject sent at the same moment give one 200 and one 409, and the final status matches the request that won
 - a mentor cannot complete an interview before it has started (400)
 - no `password` field in the interview and mentor responses
+- meeting link: only `https://` links are accepted, only the mentor of that interview can save one, only while it is ACCEPTED, an empty value removes it, and rescheduling removes it
+- signup: two signups with the same email at the same moment give one 201 and one 400, and broken JSON gives 400, not 500
 - AI practice (with the mock provider): a student answers all questions and gets a summary, one session per day, two starts at the same moment give one 201 and one 409, the demo student and mentors are blocked, and nobody can read another student's session
 
 The pages themselves are checked by hand. Before a release I click through this list with the demo accounts:
