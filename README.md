@@ -99,7 +99,7 @@ This part is optional and switched off by default. On the live demo it is switch
 
 **How it is built.** [`src/lib/llm.js`](src/lib/llm.js) is the only file that talks to the AI, with plain `fetch` and no SDK. It supports three providers, chosen with `LLM_PROVIDER`: `mock` (fixed answers, the default, used in tests and CI), `groq` (free tier) and `ollama` (a model on your own computer). Groq and Ollama use the same request format, so they share one code path. The routes are `POST /api/practice/start`, `POST /api/practice/answer` (streams the feedback), `POST /api/practice/finish` and two `GET` routes for the page.
 
-**Why it cannot cost money or be abused.**
+**Why it should not cost money or be easy to abuse.**
 
 - No payment method is needed. The Groq free tier works without a card.
 - `PRACTICE_ENABLED` must be `true`, otherwise every practice route answers 503. It is off by default.
@@ -270,6 +270,8 @@ tests/api/             # API tests against the running app
 - My validation code used `error.errors`, which does not exist in Zod 4 (it is called `error.issues`). Because of that, every wrong input returned a server error instead of a clear message. Now I also test what happens with wrong input, not only with correct input.
 - Time zones are tricky. The server runs in UTC but the app uses German time, and Germany changes between summer and winter time. I wrote small tests with Node's built-in test runner (`node:test`) to check the conversion, also on the days the clocks change.
 - AI models get retired. Groq shut down the Llama model I first chose, so a real request would have failed. Now I read the current model list before I pick a default, and the model name can be changed with `LLM_MODEL` without a code change.
+- Run a database migration on production before the code that needs it goes live. I merged code that read a new column before the production database had it, so for a while the interview pages on the live site could have failed. The migration only adds an empty column, so it was safe to fix afterwards, but next time I run it first.
+- Check which Vercel project owns the live domain before changing its settings. I had two projects for the same repository and first changed the wrong one.
 - A prompt that says "no markdown" is not a guarantee. The first version of the AI practice invented praise for empty answers and printed `**` in the summary. I fixed it in three layers: block junk before the AI call, a stricter prompt, and a text cleaner in my own code.
 
 ## Known limitations
