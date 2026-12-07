@@ -11,7 +11,7 @@ import { formatDateTime } from "@/lib/time";
 import { fetcher } from "@/lib/fetcher";
 import { isHttpsUrl } from "@/lib/format";
 import StatusBadge from "@/components/StatusBadge";
-import { STATUS_LABELS } from "@/lib/interviewStatus";
+import { STATUS_LABELS, displayStatus } from "@/lib/interviewStatus";
 
 import "./details.css";
 
@@ -25,6 +25,7 @@ export default function InterviewDetailsPage() {
   });
 
   const interview = data || null;
+  const shownStatus = interview ? displayStatus(interview) : null;
 
   if (isLoading) {
     return (
@@ -68,7 +69,7 @@ export default function InterviewDetailsPage() {
   }
 
   function renderStatusIcon() {
-    switch (interview.status) {
+    switch (shownStatus) {
       case "COMPLETED":
       case "ACCEPTED":
         return <CheckCircle size={18} />;
@@ -83,12 +84,15 @@ export default function InterviewDetailsPage() {
   }
 
   function renderFeedbackMessage() {
-    switch (interview.status) {
+    switch (shownStatus) {
       case "PENDING":
         return "Interview feedback will appear after completion.";
 
       case "ACCEPTED":
         return "Feedback will be added after the interview is completed.";
+
+      case "EXPIRED":
+        return "The mentor did not answer before the interview time. You can reschedule it from My Interviews.";
 
       case "REJECTED":
         return "This interview was rejected by the mentor.";
@@ -112,7 +116,7 @@ export default function InterviewDetailsPage() {
         <div className="details-header">
           <h1 className="title">{interview.topic}</h1>
 
-          <StatusBadge status={interview.status} />
+          <StatusBadge status={shownStatus} />
         </div>
 
         <div className="info-grid">
@@ -133,7 +137,7 @@ export default function InterviewDetailsPage() {
               Current Status
             </div>
 
-            <div className="info-value">{STATUS_LABELS[interview.status] ?? interview.status}</div>
+            <div className="info-value">{STATUS_LABELS[shownStatus] ?? shownStatus}</div>
           </div>
 
           <div className="info-card">

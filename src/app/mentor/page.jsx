@@ -9,7 +9,7 @@ import SkeletonMentor from "@/components/skeletons/SkeletonMentor";
 import { formatDateTime } from "@/lib/time";
 import { fetcher } from "@/lib/fetcher";
 import StatusBadge from "@/components/StatusBadge";
-import { STATUS_LABELS } from "@/lib/interviewStatus";
+import { STATUS_LABELS, displayStatus } from "@/lib/interviewStatus";
 import AvailabilityForm from "./AvailabilityForm";
 import FeedbackModal from "./FeedbackModal";
 import MeetingLinkForm from "./MeetingLinkForm";
@@ -116,7 +116,7 @@ export default function MentorPage() {
   const safeInterviews = Array.isArray(interviews) ? interviews : [];
 
   const filteredInterviews = safeInterviews.filter((i) =>
-    filter === "ALL" ? true : i.status === filter,
+    filter === "ALL" ? true : displayStatus(i) === filter,
   );
 
   return (
@@ -192,10 +192,10 @@ export default function MentorPage() {
                     </p>
                     <p className="mentor-text">
                       <strong>Status:</strong>{" "}
-                      <StatusBadge status={i.status} className="status-badge" />
+                      <StatusBadge status={displayStatus(i)} className="status-badge" />
                     </p>
 
-                    {i.status === "PENDING" && (
+                    {displayStatus(i) === "PENDING" && (
                       <div className="action-buttons">
                         <button
                           className="btn btn-accept"
@@ -212,6 +212,12 @@ export default function MentorPage() {
                           Reject
                         </button>
                       </div>
+                    )}
+
+                    {displayStatus(i) === "EXPIRED" && (
+                      <p className="mentor-text">
+                        This request expired. The student can reschedule it.
+                      </p>
                     )}
 
                     {i.status === "ACCEPTED" && (

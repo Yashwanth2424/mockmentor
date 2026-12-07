@@ -127,7 +127,8 @@ a {
   color: var(--rejected-text);
 }
 
-.status-cancelled {
+.status-cancelled,
+.status-expired {
   background: var(--cancelled-bg);
   color: var(--cancelled-text);
 }

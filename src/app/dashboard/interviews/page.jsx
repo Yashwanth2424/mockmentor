@@ -10,7 +10,7 @@ import SkeletonInterviewCard from "@/components/skeletons/SkeletonInterviewCard"
 
 import { fetcher } from "@/lib/fetcher";
 import StatusBadge from "@/components/StatusBadge";
-import { canTransition } from "@/lib/interviewStatus";
+import { canTransition, displayStatus } from "@/lib/interviewStatus";
 import { isHttpsUrl } from "@/lib/format";
 
 import RescheduleModal from "./RescheduleModal";
@@ -102,7 +102,7 @@ export default function InterviewsPage() {
               <div className="card-top">
                 <h3 className="card-title">{i.topic}</h3>
 
-                <StatusBadge status={i.status} className="status-badge" />
+                <StatusBadge status={displayStatus(i)} className="status-badge" />
               </div>
 
               <div className="card-body">

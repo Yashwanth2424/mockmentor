@@ -12,6 +12,7 @@ import { formatDateTime } from "@/lib/time";
 
 import { fetcher } from "@/lib/fetcher";
 import StatusBadge from "@/components/StatusBadge";
+import { displayStatus } from "@/lib/interviewStatus";
 
 import "./dashboard.css";
 
@@ -45,7 +46,7 @@ export default function DashboardPage() {
   const totalInterviews = safeInterviews.length;
 
   const pendingInterviews = safeInterviews.filter(
-    (interview) => interview.status === "PENDING",
+    (interview) => displayStatus(interview) === "PENDING",
   ).length;
 
   const completedInterviews = safeInterviews.filter(
@@ -147,7 +148,7 @@ export default function DashboardPage() {
 
                   <p>{formatDateTime(interview.date)}</p>
 
-                  <StatusBadge status={interview.status} className="dashboard-status" />
+                  <StatusBadge status={displayStatus(interview)} className="dashboard-status" />
                 </div>
 
                 <Link href={`/dashboard/interviews/${interview.id}`} className="details-link">
