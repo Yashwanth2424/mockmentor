@@ -84,6 +84,8 @@ Note: Prisma 5 cannot describe partial indexes in `schema.prisma`, so they only 
 
 **Status changes.** The allowed changes are listed in one place, [`src/lib/interviewStatus.js`](src/lib/interviewStatus.js): for example, only a PENDING interview can be accepted or rejected, and only an ACCEPTED one can be completed. Each change is one database update with the expected status inside the `where`, so the status check and the write happen together. If a student cancels while the mentor rejects at the same moment, only the first request changes the row, and the second gets a 409 ("This interview was already changed"). This is tested in [`tests/api/status.test.mjs`](tests/api/status.test.mjs). A mentor can complete an interview only after its start time.
 
+**Expired requests.** A request that is still PENDING after its start time is shown as Expired. This is worked out from the date, and the stored status stays PENDING, so no background job has to change it. A mentor cannot accept or reject an expired request (409), and the student can still reschedule or cancel it. The status check in the database update includes the date, so it also holds when the mentor clicks at the last moment. This is tested in [`tests/api/expired.test.mjs`](tests/api/expired.test.mjs).
+
 **Meeting link.** The interview itself does not happen inside the app, there is no built-in video call. After a mentor accepts an interview, the mentor can paste a link to their own meeting room (Google Meet, Zoom and so on), and the student sees a "Join interview" button. The link must start with `https://`, it is checked on the server and again on the student page, and the button opens it in a new tab with `rel="noopener noreferrer"`. Only the mentor of that interview can change it, and only while it is ACCEPTED. If the student reschedules, the link is removed, because the new time may be with another mentor. This is tested in [`tests/api/meetingLink.test.mjs`](tests/api/meetingLink.test.mjs).
 
 **Other details:**
@@ -139,7 +141,7 @@ You can try the app with these accounts, or click the demo buttons on the login 
 | Student | yashwanth.student@example.com | 123456   |
 | Mentor  | akshay.mentor@example.com     | 123456   |
 
-The seed also creates a completed interview with feedback, so the student account shows a finished result right away, and one accepted interview from yesterday, so you can try "Complete" with the mentor account. If it was already completed, run `npx prisma db seed` again to get a new one.
+Every time the seed runs it resets the demo data. The demo student gets a completed interview with feedback, an accepted interview from yesterday (so you can try "Complete" with the mentor account), an accepted upcoming interview with a meeting link (so you can try "Join interview"), and two upcoming pending requests for the demo mentor to accept or reject. The demo mentor works Monday to Friday, 9:00 to 17:00. The seed only touches the two demo accounts, but it deletes the demo student's current interviews, so run `npx prisma db seed` again whenever the demo data looks old.
 
 The admin panel is not public. The admin features are listed above.
 
@@ -191,6 +193,7 @@ The API tests check:
 - status changes: a student cancel and a mentor reject sent at the same moment give one 200 and one 409, and the final status matches the request that won
 - a mentor cannot complete an interview before it has started (400)
 - no `password` field in the interview and mentor responses
+- expired requests: a mentor cannot accept or reject a request whose time has passed (409), and the student can reschedule it
 - meeting link: only `https://` links are accepted, only the mentor of that interview can save one, only while it is ACCEPTED, an empty value removes it, and rescheduling removes it
 - signup: two signups with the same email at the same moment give one 201 and one 400, and broken JSON gives 400, not 500
 - AI practice (with the mock provider): a student answers all questions and gets a summary, one session per day, two starts at the same moment give one 201 and one 409, the demo student and mentors are blocked, and nobody can read another student's session
@@ -207,6 +210,7 @@ The pages themselves are checked by hand. Before a release I click through this 
 8. Log out and open `/dashboard` (expect the login page).
 9. Student with your own account (`PRACTICE_ENABLED=true`, `LLM_PROVIDER=mock`): open AI Practice, answer all questions, read the summary, refresh in the middle of a session (expect to continue where you stopped), and open an old session under "Your sessions". The demo student sees the example instead.
 10. Mentor: open an accepted interview and save a meeting link (try `http://x.com` and expect an error). Student: open the interview and click "Join interview" (expect a new tab). Mentor: empty the field and save, then check that the student sees the "no link yet" text.
+11. Demo mentor: accept one of the two pending requests and reject the other, then check the statuses in the demo student's list. Reload the list and check that upcoming interviews come first.
 
 The `.env` file needs these values:
 
@@ -230,7 +234,7 @@ src/
 │   ├── admin/        # admin pages
 │   ├── login/
 │   └── signup/
-├── components/       # header, sidebar, status badge, skeleton loaders, theme toggle
+├── components/       # header, sidebar, status badge, skeleton loaders, slow load note, theme toggle
 ├── lib/
 │   ├── prisma.js      # Prisma client
 │   ├── auth.js        # password hashing and login checks
@@ -243,7 +247,8 @@ src/
 │   ├── storage.js     # reads and saves browser settings, with a fallback if storage is blocked
 │   ├── fetcher.js     # shared data loader for SWR
 │   ├── slots.js       # free time slots for booking and rescheduling
-│   ├── interviewStatus.js       # allowed status changes and labels
+│   ├── sortInterviews.js # upcoming interviews first, then past ones
+│   ├── interviewStatus.js       # allowed status changes, labels and the expired check
 │   ├── changeInterviewStatus.js # safe status update used by the API
 │   ├── emailTemplates.js        # booking email
 │   ├── llm.js         # the only file that talks to the AI (mock, Groq, Ollama)
