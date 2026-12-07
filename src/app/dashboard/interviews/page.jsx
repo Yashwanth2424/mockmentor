@@ -12,6 +12,7 @@ import { fetcher } from "@/lib/fetcher";
 import StatusBadge from "@/components/StatusBadge";
 import { canTransition, displayStatus } from "@/lib/interviewStatus";
 import { isHttpsUrl } from "@/lib/format";
+import { sortInterviews } from "@/lib/sortInterviews";
 
 import RescheduleModal from "./RescheduleModal";
 import "./interviews.css";
@@ -27,7 +28,7 @@ export default function InterviewsPage() {
 
   const { data: mentors = [] } = useSWR("/api/mentor", fetcher);
 
-  const safeInterviews = Array.isArray(interviews) ? interviews : [];
+  const safeInterviews = sortInterviews(Array.isArray(interviews) ? interviews : []);
 
   async function handleCancel(id) {
     const confirmCancel = confirm("Are you sure you want to cancel this interview?");

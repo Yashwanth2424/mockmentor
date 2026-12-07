@@ -8,6 +8,7 @@ import Header from "@/components/Header";
 import SkeletonMentor from "@/components/skeletons/SkeletonMentor";
 import { formatDateTime } from "@/lib/time";
 import { fetcher } from "@/lib/fetcher";
+import { sortInterviews } from "@/lib/sortInterviews";
 import StatusBadge from "@/components/StatusBadge";
 import { STATUS_LABELS, displayStatus } from "@/lib/interviewStatus";
 import AvailabilityForm from "./AvailabilityForm";
@@ -113,7 +114,7 @@ export default function MentorPage() {
 
   if (!user) return <SkeletonMentor />;
 
-  const safeInterviews = Array.isArray(interviews) ? interviews : [];
+  const safeInterviews = sortInterviews(Array.isArray(interviews) ? interviews : []);
 
   const filteredInterviews = safeInterviews.filter((i) =>
     filter === "ALL" ? true : displayStatus(i) === filter,
