@@ -5,7 +5,7 @@ import "./login.css";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Home, Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { toast } from "react-toastify";
@@ -23,31 +23,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    async function checkUser() {
-      try {
-        const res = await fetch("/api/me");
-        const json = await res.json();
-
-        if (!res.ok || !json.success) return;
-
-        const role = json.data.role;
-
-        if (role === "ADMIN" || role === "SUPER_ADMIN") {
-          router.replace("/admin");
-        } else if (role === "MENTOR") {
-          router.replace("/mentor");
-        } else {
-          router.replace("/dashboard");
-        }
-      } catch {
-        // not logged in, stay on login page
-      }
-    }
-
-    checkUser();
-  }, [router]);
 
   async function handleSubmit(e) {
     e.preventDefault();
