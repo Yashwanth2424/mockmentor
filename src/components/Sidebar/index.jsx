@@ -2,26 +2,17 @@
 
 import { LayoutDashboard, CalendarPlus, ClipboardList, Sparkles, LogOut, X } from "lucide-react";
 
-import { useRouter, usePathname } from "next/navigation";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import useSWR, { mutate } from "swr";
 import { fetcher } from "@/lib/fetcher";
 import "./sidebar.css";
 
 export default function Sidebar({ open, setOpen }) {
-  const router = useRouter();
   const pathname = usePathname();
 
   // The link only shows while the feature is switched on.
   const { data: practice } = useSWR("/api/practice", fetcher, { revalidateOnFocus: false });
-
-  function nav(path) {
-    if (pathname === path) {
-      setOpen(false);
-      return;
-    }
-    router.push(path);
-    setOpen(false);
-  }
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -42,7 +33,7 @@ export default function Sidebar({ open, setOpen }) {
       <h2 className="logo">MockMentor</h2>
 
       <div className="menu">
-        <button
+        <Link
           className={
             pathname === "/dashboard" &&
             !pathname.includes("/dashboard/book") &&
@@ -50,36 +41,40 @@ export default function Sidebar({ open, setOpen }) {
               ? "active"
               : ""
           }
-          onClick={() => nav("/dashboard")}
+          href="/dashboard"
+          onClick={() => setOpen(false)}
         >
           <LayoutDashboard size={18} />
           Dashboard
-        </button>
+        </Link>
 
-        <button
+        <Link
           className={pathname.includes("/dashboard/book") ? "active" : ""}
-          onClick={() => nav("/dashboard/book")}
+          href="/dashboard/book"
+          onClick={() => setOpen(false)}
         >
           <CalendarPlus size={18} />
           Book Interview
-        </button>
+        </Link>
 
-        <button
+        <Link
           className={pathname.includes("/dashboard/interviews") ? "active" : ""}
-          onClick={() => nav("/dashboard/interviews")}
+          href="/dashboard/interviews"
+          onClick={() => setOpen(false)}
         >
           <ClipboardList size={18} />
           My Interviews
-        </button>
+        </Link>
 
         {practice?.enabled && (
-          <button
+          <Link
             className={pathname.includes("/dashboard/practice") ? "active" : ""}
-            onClick={() => nav("/dashboard/practice")}
+            href="/dashboard/practice"
+            onClick={() => setOpen(false)}
           >
             <Sparkles size={18} />
             AI Practice
-          </button>
+          </Link>
         )}
       </div>
 

@@ -1,8 +1,11 @@
+import SlowLoadNote from "@/components/SlowLoadNote";
 import "./skeleton.css";
 
 export default function SkeletonMentor() {
   return (
     <div className="skeleton-mentor-page">
+      <SlowLoadNote />
+
       <div className="skeleton-mentor-header">
         <div className="skeleton skeleton-mentor-title"></div>
         <div className="skeleton skeleton-mentor-subtitle"></div>

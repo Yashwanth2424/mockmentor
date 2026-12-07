@@ -7,11 +7,13 @@ import { toast } from "react-toastify";
 import { formatDateTime } from "@/lib/time";
 
 import SkeletonInterviewCard from "@/components/skeletons/SkeletonInterviewCard";
+import SlowLoadNote from "@/components/SlowLoadNote";
 
 import { fetcher } from "@/lib/fetcher";
 import StatusBadge from "@/components/StatusBadge";
-import { canTransition } from "@/lib/interviewStatus";
+import { canTransition, displayStatus } from "@/lib/interviewStatus";
 import { isHttpsUrl } from "@/lib/format";
+import { sortInterviews } from "@/lib/sortInterviews";
 
 import RescheduleModal from "./RescheduleModal";
 import "./interviews.css";
@@ -27,7 +29,7 @@ export default function InterviewsPage() {
 
   const { data: mentors = [] } = useSWR("/api/mentor", fetcher);
 
-  const safeInterviews = Array.isArray(interviews) ? interviews : [];
+  const safeInterviews = sortInterviews(Array.isArray(interviews) ? interviews : []);
 
   async function handleCancel(id) {
     const confirmCancel = confirm("Are you sure you want to cancel this interview?");
@@ -73,6 +75,7 @@ export default function InterviewsPage() {
 
       {isLoading ? (
         <div className="interview-grid">
+          <SlowLoadNote />
           {Array(6)
             .fill(0)
             .map((_, i) => (
@@ -102,7 +105,7 @@ export default function InterviewsPage() {
               <div className="card-top">
                 <h3 className="card-title">{i.topic}</h3>
 
-                <StatusBadge status={i.status} className="status-badge" />
+                <StatusBadge status={displayStatus(i)} className="status-badge" />
               </div>
 
               <div className="card-body">

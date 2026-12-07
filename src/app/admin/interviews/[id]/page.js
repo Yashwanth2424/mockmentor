@@ -8,7 +8,7 @@ import { toast } from "react-toastify";
 import { formatDateTime } from "@/lib/time";
 import { fetcher } from "@/lib/fetcher";
 import StatusBadge from "@/components/StatusBadge";
-import { canTransition } from "@/lib/interviewStatus";
+import { canTransition, displayStatus } from "@/lib/interviewStatus";
 import "./details.css";
 
 export default function InterviewDetails() {
@@ -78,7 +78,7 @@ export default function InterviewDetails() {
         <h2>{interview.topic}</h2>
 
         <p>
-          <strong>Status:</strong> <StatusBadge status={interview.status} />
+          <strong>Status:</strong> <StatusBadge status={displayStatus(interview)} />
         </p>
 
         <p>

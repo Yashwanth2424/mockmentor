@@ -11,7 +11,7 @@ import { formatDateTime } from "@/lib/time";
 import { fetcher } from "@/lib/fetcher";
 import { readSetting, saveSetting } from "@/lib/storage";
 import StatusBadge from "@/components/StatusBadge";
-import { STATUS_LABELS } from "@/lib/interviewStatus";
+import { STATUS_LABELS, displayStatus } from "@/lib/interviewStatus";
 import "./admin.css";
 
 function subscribeToTab(callback) {
@@ -90,7 +90,8 @@ export default function AdminPage() {
       const text =
         `${i.topic} ${i.user?.name} ${i.user?.email} ${i.mentor?.name} ${i.mentor?.email}`.toLowerCase();
       return (
-        text.includes(search.toLowerCase()) && (statusFilter === "ALL" || i.status === statusFilter)
+        text.includes(search.toLowerCase()) &&
+        (statusFilter === "ALL" || displayStatus(i) === statusFilter)
       );
     })
     .sort((a, b) =>
@@ -165,7 +166,7 @@ export default function AdminPage() {
 
               <div className="stat-card pending">
                 <p>Pending</p>
-                <h2>{safeInterviews.filter((i) => i.status === "PENDING").length}</h2>
+                <h2>{safeInterviews.filter((i) => displayStatus(i) === "PENDING").length}</h2>
               </div>
 
               <div className="stat-card completed">
@@ -232,7 +233,7 @@ export default function AdminPage() {
                     >
                       <div className="interview-header">
                         <h3>{i.topic}</h3>
-                        <StatusBadge status={i.status} />
+                        <StatusBadge status={displayStatus(i)} />
                       </div>
 
                       <p>
