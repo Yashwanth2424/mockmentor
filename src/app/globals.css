@@ -156,3 +156,10 @@ a {
 .Toastify__close-button {
   color: var(--text-secondary);
 }
+
+.slow-note {
+  grid-column: 1 / -1;
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}

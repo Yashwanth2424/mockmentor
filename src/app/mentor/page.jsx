@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import useSWR from "swr";
 import Header from "@/components/Header";
 import SkeletonMentor from "@/components/skeletons/SkeletonMentor";
+import SlowLoadNote from "@/components/SlowLoadNote";
 import { formatDateTime } from "@/lib/time";
 import { fetcher } from "@/lib/fetcher";
 import { sortInterviews } from "@/lib/sortInterviews";
@@ -138,6 +139,7 @@ export default function MentorPage() {
 
         {isLoading ? (
           <div className="skeleton-mentor-grid">
+            <SlowLoadNote />
             {Array(4)
               .fill(0)
               .map((_, i) => (

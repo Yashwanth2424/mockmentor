@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import { formatDateTime } from "@/lib/time";
 
 import SkeletonInterviewCard from "@/components/skeletons/SkeletonInterviewCard";
+import SlowLoadNote from "@/components/SlowLoadNote";
 
 import { fetcher } from "@/lib/fetcher";
 import StatusBadge from "@/components/StatusBadge";
@@ -74,6 +75,7 @@ export default function InterviewsPage() {
 
       {isLoading ? (
         <div className="interview-grid">
+          <SlowLoadNote />
           {Array(6)
             .fill(0)
             .map((_, i) => (

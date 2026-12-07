@@ -1,8 +1,11 @@
+import SlowLoadNote from "@/components/SlowLoadNote";
 import "./skeleton.css";
 
 export default function SkeletonDashboard() {
   return (
     <section className="dashboard-page">
+      <SlowLoadNote />
+
       <div className="dashboard-header">
         <div>
           <div className="skeleton skeleton-title"></div>
