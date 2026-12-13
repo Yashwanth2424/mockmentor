@@ -73,6 +73,7 @@ More: [landing page](screenshots/landing.png), [login page](screenshots/login.pn
 - Resend for sending emails
 - Groq (free tier) or a local Ollama model for the optional AI practice
 - Deployed on Vercel
+- Docker and Docker Compose for an optional local run
 
 ## How some things work
 
@@ -223,6 +224,22 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 For the optional AI practice, see the variables in [AI practice](#ai-practice).
 
+## Run with Docker
+
+If you have Docker installed, you do not need your own database, a Neon account or an `.env` file:
+
+```bash
+docker compose up --build
+```
+
+This starts a PostgreSQL 16 container and the app. The app container creates the tables, adds the demo accounts and then starts on http://localhost:3000. Log in with one of the [demo accounts](#demo-accounts). The AI practice uses the mock provider.
+
+The values in `docker-compose.yml` are placeholders for local use only. The production site still runs on Vercel and Neon.
+
+Stop it with Ctrl+C. The database data stays in a Docker volume, so the next `docker compose up` continues with the same data. To start again with an empty database, run `docker compose down -v`.
+
+The `Dockerfile` can also be used alone to build the image with `docker build -t mockmentor .`. The build ran out of memory with 2 GB for Docker and worked with 6 GB, because `next build` starts many workers at once.
+
 ## Project structure
 
 ```
@@ -277,6 +294,7 @@ tests/api/             # API tests against the running app
 - AI models get retired. Groq shut down the Llama model I first chose, so a real request would have failed. Now I read the current model list before I pick a default, and the model name can be changed with `LLM_MODEL` without a code change.
 - Run a database migration on production before the code that needs it goes live. I merged code that read a new column before the production database had it, so for a while the interview pages on the live site could have failed. The migration only adds an empty column, so it was safe to fix afterwards, but next time I run it first.
 - Check which Vercel project owns the live domain before changing its settings. I had two projects for the same repository and first changed the wrong one.
+- How Docker works: the `Dockerfile` copies the package files before the code so the slow install is cached, `.dockerignore` keeps `.env` out of the image, and inside Docker Compose the app reaches the database by its service name `db`, because `localhost` is the container itself.
 - A prompt that says "no markdown" is not a guarantee. The first version of the AI practice invented praise for empty answers and printed `**` in the summary. I fixed it in three layers: block junk before the AI call, a stricter prompt, and a text cleaner in my own code.
 
 ## Known limitations
