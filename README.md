@@ -314,6 +314,12 @@ tests/api/             # API tests against the running app
 - [ ] Let students rate their mentors
 - [ ] Add a calendar view for interviews
 
+## How I worked with AI
+
+I used Claude Code while building this project. I split the work into small tasks, read every change and tested it before it went in. The tests in CI check the important cases, for example two bookings for the same slot at the same moment.
+
+I also test what an AI writes inside the app. The first version of the AI practice praised empty answers and printed `**` in the summary, although the prompt said not to use markdown. I noticed it because I tested with bad input on purpose: empty answers, one-word answers and nonsense. Now junk answers are blocked before the AI call, the prompt is stricter, and my own code cleans the text.
+
 ## Author
 
 Thalka Yashwanth, M.Sc. Web Engineering student at TU Chemnitz, Germany
